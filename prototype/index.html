@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+/* ============ 1. TOKENS DEL DESIGN SYSTEM ============ */
+:root {
+  --ink: #0B1220;          /* texto principal */
+  --ink-soft: #475467;     /* texto secundario */
+  --surface: #FFFFFF;      /* tarjetas */
+  --background: #F4F6F8;   /* fondo de la app */
+  --border: #D0D5DD;
+  --brand: #FFD400;        /* amarillo: SOLO el botón Fichar */
+  --primary: #0B4F8A;      /* azul piscina */
+  --success: #0F7B3F;  --success-bg: #DCFAE6;
+  --warning: #8A4B00;  --warning-bg: #FEF0C7;
+  --danger:  #B42318;  --danger-bg:  #FEE4E2;
+  --radius: 12px;
+  --nav-h: 64px;
+}
+
+/* ============ 2. BASE ============ */
+* { box-sizing: border-box; }
+body {
+  margin: 0; height: 100dvh;
+  display: flex; flex-direction: column; align-items: center;
+  background: #E4E8EC;                       /* un poco más oscuro que la app */
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-size: 18px; line-height: 26px; color: var(--ink);
+  font-variant-numeric: tabular-nums;        /* las horas no "bailan" */
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 24px; line-height: 30px; }
+h2 { font-size: 20px; line-height: 26px; }
+small, .small { font-size: 16px; line-height: 22px; color: var(--ink-soft); }
+svg.lucide { width: 24px; height: 24px; flex: none; }
+.ic-32 svg, svg.ic-32 { width: 32px; height: 32px; }
+.ic-40 svg, svg.ic-40 { width: 40px; height: 40px; }
+
+/* foco visible para teclado */
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* ============ 3. BARRA SUPERIOR DE LA DEMO (fuera del móvil) ============ */
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; padding: 8px 16px; font-size: 16px; }
+.segmented { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; gap: 4px; }
+.segmented button { min-height: 56px; padding: 0 16px; border: 0; border-radius: 8px; background: transparent; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.segmented button[aria-pressed="true"], .segmented button[aria-checked="true"] { background: var(--primary); color: #fff; }
+.link-btn { min-height: 56px; padding: 0 12px; background: none; border: 0; color: var(--primary); font-weight: 700; text-decoration: underline; }
+
+/* ============ 4. MARCO DEL MÓVIL ============ */
+.phone { position: relative; width: 100%; max-width: 390px; flex: 1; min-height: 0; background: var(--background); overflow: hidden; }
+#app { height: 100%; display: flex; flex-direction: column; }
+@media (min-width: 500px) {
+  body { height: auto; min-height: 100dvh; }
+  .phone { flex: none; height: min(844px, calc(100dvh - 96px)); margin-bottom: 24px;
+           border: 1px solid #B8C0CA; border-radius: 32px; box-shadow: 0 12px 40px rgba(11,18,32,.18); }
+}
+
+/* ============ 5. CABECERA, BANNER, NAVEGACIÓN ============ */
+.header { display: flex; align-items: center; gap: 8px; min-height: 72px; padding: 8px 8px 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.header.has-back { padding-left: 8px; }
+.header-title { flex: 1; min-width: 0; }
+.header-title strong { display: block; font-size: 20px; line-height: 26px; }
+.icon-btn { width: 56px; height: 56px; flex: none; display: grid; place-items: center; background: none; border: 0; border-radius: var(--radius); color: var(--primary); }
+.banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--danger); color: #fff; font-weight: 700; }
+.main { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.nav { display: flex; height: var(--nav-h); flex: none; background: var(--surface); border-top: 1px solid var(--border); }
+.nav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; border-top: 4px solid transparent; color: var(--ink-soft); font-size: 16px; line-height: 20px; }
+.nav button[aria-current="page"] { color: var(--primary); border-top-color: var(--primary); font-weight: 700; }
+
+/* ============ 6. COMPONENTES ============ */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.section-title { margin-top: 8px; }
+
+/* botones */
+.btn { min-height: 56px; width: 100%; padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius); border: 2px solid transparent; font-size: 20px; font-weight: 700; text-decoration: none; transition: background .15s; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-secondary { background: var(--surface); border-color: var(--primary); color: var(--primary); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-big { min-height: 72px; }
+.btn[disabled] { background: #E4E7EC; border-color: var(--border); color: var(--ink-soft); cursor: not-allowed; }
+.btn-demo { background: none; border: 2px dashed var(--ink-soft); color: var(--ink-soft); min-height: 56px; font-size: 18px; }
+
+/* BotónFichar: el único amarillo de la app */
+.fichar { width: 100%; height: 112px; display: flex; align-items: center; justify-content: center; gap: 16px; background: var(--brand); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius); text-align: left; }
+.fichar strong { display: block; font-size: 28px; line-height: 34px; }
+.fichar span { font-size: 18px; }
+
+/* bloque de estado (en turno / turno terminado) */
+.status-block { display: flex; align-items: center; gap: 16px; min-height: 112px; padding: 16px; border-radius: var(--radius); background: var(--success-bg); border: 2px solid var(--success); color: var(--success); }
+.status-block strong { display: block; font-size: 32px; line-height: 38px; }
+.status-block span { font-size: 20px; font-weight: 700; }
+
+/* pastillas de estado (siempre icono + texto) */
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 12px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 22px; }
+.pill svg.lucide { width: 18px; height: 18px; }
+.pill-success { background: var(--success-bg); color: var(--success); }
+.pill-warning { background: var(--warning-bg); color: var(--warning); }
+.pill-danger  { background: var(--danger-bg);  color: var(--danger); }
+
+/* tarjetas de acción */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { min-height: 96px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); font-weight: 700; color: var(--primary); }
+.tile-danger { border-color: var(--danger); color: var(--danger); }
+.tiles-tall .tile { min-height: 132px; font-size: 20px; line-height: 24px; }
+
+/* aviso de seguridad */
+.alert { display: flex; gap: 12px; padding: 16px; background: var(--danger-bg); border: 2px solid var(--danger); border-radius: var(--radius); color: var(--danger); font-weight: 700; }
+
+/* filas de listas */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+.row-icon { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--background); color: var(--primary); }
+.row-text { flex: 1; min-width: 0; }
+.row-text strong { display: block; }
+.row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
+button.row { min-height: 72px; font-size: inherit; }
+.empty { color: var(--ink-soft); }
+
+/* interruptor de fila completa */
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 72px; padding: 12px 16px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.switch-track { width: 56px; height: 32px; flex: none; border-radius: 999px; background: #98A2B3; padding: 4px; display: flex; }
+.switch-track i { width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: margin .15s; }
+.switch-row[aria-checked="true"] .switch-track { background: var(--success); }
+.switch-row[aria-checked="true"] .switch-track i { margin-left: 24px; }
+textarea { width: 100%; min-height: 96px; padding: 12px; font: inherit; border: 1px solid var(--border); border-radius: var(--radius); resize: vertical; }
+
+/* pestañas, selector segmentado y contador (material) */
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tabs button { min-height: 56px; padding: 0 2px; font-size: 16px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.tabs button[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg button { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); }
+.seg button[aria-checked="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
+.counter { display: flex; align-items: center; margin-left: auto; }
+.counter .sq { width: 56px; height: 56px; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--primary); border-radius: var(--radius); color: var(--primary); }
+.counter .sq[disabled] { border-color: var(--border); color: var(--border); cursor: not-allowed; }
+.counter .qty { min-width: 40px; text-align: center; font-size: 20px; font-weight: 700; }
+.card.has-qty { border: 2px solid var(--primary); }
+.bar { flex: none; padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--border); }
+
+/* hoja inferior (bottom sheet) */
+.backdrop { position: absolute; inset: 0; background: rgba(11,18,32,.5); z-index: 20; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--surface); border-radius: 12px 12px 0 0; }
+.option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 72px; padding: 12px 16px; text-align: left; font-weight: 700; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); }
+.option[aria-checked="true"] { border-color: var(--primary); background: #E8F1F9; color: var(--primary); }
+
+/* aviso (toast): encima de la barra de navegación */
+.toast { position: absolute; left: 16px; right: 16px; bottom: calc(var(--nav-h) + 16px); z-index: 30; padding: 14px 16px; border-radius: var(--radius); background: var(--ink); color: #fff; font-weight: 700; text-align: center; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.show { opacity: 1; transform: none; }
+
+.center { align-items: center; text-align: center; }
+.display { font-size: 32px; line-height: 38px; font-weight: 700; }
+
+/* respeta a quien pide menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Barra de la demo: cambio de rol y reinicio -->
+<div class="toolbar">
+  <div class="segmented" role="group" aria-label="Rol de la demo">
+    <button data-action="setRole" data-arg="lifeguard" id="role-lifeguard">Socorrista</button>
+    <button data-action="setRole" data-arg="admin" id="role-admin">Administrador</button>
+  </div>
+  <button class="link-btn" data-action="reset">Reiniciar demo</button>
+</div>
+
+<!-- El "móvil": #app se redibuja desde JS; el aviso (toast) queda fuera para no perderse al redibujar -->
+<div class="phone">
+  <div id="app"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* ============ 7. DATOS INVENTADOS ============ */
+const POOL = 'Piscina Municipal El Soto';
+const DATE = 'Sáb 14 jun';
+
+// Motivos de cierre (phrase se usa en frases: "cierre por tormenta")
+const REASONS = [
+  { name: 'Tormenta',               icon: 'cloud-lightning', phrase: 'tormenta' },
+  { name: 'Contaminación del agua', icon: 'droplets',        phrase: 'contaminación del agua' },
+  { name: 'Avería',                 icon: 'wrench',          phrase: 'avería' },
+  { name: 'Otro',                   icon: 'ellipsis',        phrase: 'otro motivo' }
+];
+
+// Material por categoría
+const MATERIAL = {
+  'Botiquín':  ['Guantes de nitrilo', 'Gasas estériles', 'Suero fisiológico', 'Tiritas', 'Vendas'],
+  'Reactivos': ['Tiras de pH', 'Pastillas DPD', 'Reductor de pH', 'Cloro en pastillas'],
+  'Rescate':   ['Tubo de rescate', 'Aro salvavidas', 'Mascarilla RCP', 'Silbato'],
+  'Otro':      ['Bolsas de basura', 'Papel secante', 'Protector solar']
+};
+
+// Estados posibles de una solicitud: texto, icono y color
+const STATUS = {
+  pending:  { label: 'Pendiente', icon: 'clock',        cls: 'warning' },
+  approved: { label: 'Aprobado',  icon: 'circle-check', cls: 'success' },
+  rejected: { label: 'Rechazado', icon: 'circle-x',     cls: 'danger' },
+  received: { label: 'Recibido',  icon: 'package-check', cls: 'success' }
+};
+const TYPE_ICON = { closure: 'cloud-lightning', material: 'package', shift: 'calendar-days' };
+
+// Solicitudes de otras piscinas que solo ve el administrador
+const ADMIN_SEED = [
+  { type: 'material', pool: 'Los Pinos', text: 'Pedido de material · 2 artículos', time: '10:05' },
+  { type: 'shift',    pool: 'Los Pinos', text: 'Cambio de turno · Mié 18 jun',     time: 'Ayer' }
+];
+
+/* ============ 8. ESTADO (una sola fuente de verdad) ============ */
+function makeState(role) {
+  return {
+    role: role || 'lifeguard',   // 'lifeguard' | 'admin'
+    screen: 'today',             // today, close-reason, close-confirm, close-wait, material, shifts, requests
+    adminTab: 'panel',
+    clock: 'out',                // out (sin fichar) | in (en turno) | done (terminado)
+    offline: false,
+    // Cierre: viene sembrado como pendiente para que el panel admin nunca esté vacío
+    closure: { status: 'pending', sent: false, reason: 0, drained: true, note: '', time: '16:42' },
+    category: 'Botiquín', cart: {}, urgency: 'normal',
+    requests: [   // solicitudes del socorrista (sin contar el cierre)
+      { type: 'material', pool: 'El Soto', text: 'Pedido de material · 2 artículos', time: '10:20', status: 'pending' },
+      { type: 'shift',    pool: 'El Soto', text: 'Cambio de turno · Vie 6 jun',      time: 'Hace 1 semana', status: 'approved' },
+      { type: 'material', pool: 'El Soto', text: 'Pedido de material · Tubo de rescate', time: 'Ayer 18:30', status: 'received' }
+    ],
+    shifts: [
+      { id: 0, day: 'Dom 15 jun', hours: '11:00–19:00', pool: 'Piscina Municipal El Soto', swap: false },
+      { id: 1, day: 'Mar 17 jun', hours: '15:00–23:00', pool: 'Piscina Municipal El Soto', swap: false },
+      { id: 2, day: 'Sáb 21 jun', hours: '11:00–19:00', pool: 'Comunidad Los Pinos',       swap: false },
+      { id: 3, day: 'Dom 22 jun', hours: '11:00–19:00', pool: 'Comunidad Los Pinos',       swap: false }
+    ],
+    substitute: 'open',          // open | taken
+    sheet: null                  // null o { shiftId, option: 'any' | 'mate' }
+  };
+}
+let state = makeState();
+
+/* ============ 9. PEQUEÑOS AYUDANTES DE HTML ============ */
+const icon = (name, cls) => `<i data-lucide="${name}" ${cls ? `class="${cls}"` : ''} aria-hidden="true"></i>`;
+
+// Pastilla de estado con icono + texto
+function pill(label, iconName, cls) {
+  return `<span class="pill pill-${cls}">${icon(iconName)}${label}</span>`;
+}
+function statusPill(status) {
+  const s = STATUS[status];
+  return pill(s.label, s.icon, s.cls);
+}
+const plural = n => `${n} ${n === 1 ? 'artículo' : 'artículos'}`;
+const cartCount = () => Object.values(state.cart).reduce((a, b) => a + b, 0);
+
+// Lista de solicitudes del socorrista: el cierre (si se envió) + el resto
+function allRequests() {
+  const list = [];
+  const c = state.closure;
+  if (c.sent) {
+    list.push({ type: 'closure', text: `Cierre por ${REASONS[c.reason].phrase}`, time: `Enviada ${c.time}`, status: c.status });
+  }
+  return list.concat(state.requests);
+}
+// "Abierta" = pendiente, o cierre aprobado que sigue activo
+const isOpen = r => r.status === 'pending' || (r.type === 'closure' && r.status === 'approved');
+
+function requestRow(r) {
+  const iconName = r.type === 'closure' ? REASONS[state.closure.reason].icon : TYPE_ICON[r.type];
+  return `<li class="card row">
+    <span class="row-icon">${icon(iconName)}</span>
+    <div class="row-text"><strong>${r.text}</strong>
+      <div class="row-meta"><small>${r.time}</small>${statusPill(r.status)}</div></div>
+  </li>`;
+}
+function requestList(list, emptyText) {
+  if (list.length === 0) return `<p class="empty">${emptyText}</p>`;
+  return `<ul class="list">${list.map(requestRow).join('')}</ul>`;
+}
+
+/* ============ 10. PANTALLAS DEL SOCORRISTA ============ */
+
+// ---- S1 / S2: Hoy ----
+function clockBlock() {
+  if (state.clock === 'out') {
+    return `<button class="fichar" data-action="clockIn">${icon('clock', 'ic-40')}
+      <span><strong>Fichar entrada</strong>Turno 11:00–19:00</span></button>`;
+  }
+  if (state.clock === 'in') {
+    const offlinePill = state.offline
+      ? `<div>${pill('Sin conexión · se enviará al recuperarla', 'wifi-off', 'warning')}</div>` : '';
+    return `<div class="status-block">${icon('circle-check', 'ic-40')}
+        <div><strong>En turno</strong><span>desde 10:58 · 2 h 14 min</span></div></div>
+      ${offlinePill}
+      <button class="btn btn-secondary btn-big" data-action="clockOut">${icon('log-out')}Fichar salida</button>
+      <button class="link-btn" data-action="toggleOffline">${state.offline ? 'Volver a tener conexión' : 'Simular sin conexión'}</button>`;
+  }
+  return `<div class="status-block">${icon('circle-check', 'ic-40')}
+      <div><strong>Turno terminado</strong><span>Hoy: 8 h 02 min</span></div></div>`;
+}
+
+function todayScreen() {
+  const open = allRequests().filter(isOpen);
+  return `
+    ${clockBlock()}
+    <section class="card">
+      <h2>Tu turno de hoy</h2>
+      <p>11:00–19:00 · ${DATE}</p>
+      <small>Compañero: Luis M.</small>
+    </section>
+    <div class="tiles">
+      <button class="tile tile-danger" data-action="startClosure">${icon('cloud-lightning', 'ic-32')}Solicitar cierre</button>
+      <button class="tile" data-action="openMaterial">${icon('package', 'ic-32')}Pedir material</button>
+    </div>
+    <h2 class="section-title">Mis solicitudes</h2>
+    ${requestList(open, 'No tienes solicitudes abiertas.')}`;
+}
+
+// ---- S3: Motivo del cierre ----
+function closeReasonScreen() {
+  const tiles = REASONS.map((r, i) =>
+    `<button class="tile" data-action="chooseReason" data-arg="${i}">${icon(r.icon, 'ic-32')}${r.name}</button>`).join('');
+  return `
+    <h1>¿Por qué quieres cerrar?</h1>
+    <div class="alert" role="alert">${icon('triangle-alert')}<span>Si hay peligro, desaloja el agua YA. No esperes la respuesta.</span></div>
+    <div class="tiles tiles-tall">${tiles}</div>`;
+}
+
+// ---- S4: Confirmar ----
+function closeConfirmScreen() {
+  const c = state.closure, r = REASONS[c.reason];
+  return `
+    <h1>Confirmar solicitud</h1>
+    <div class="card row"><span class="row-icon">${icon(r.icon)}</span>
+      <div class="row-text"><small>Motivo</small><strong>${r.name}</strong></div></div>
+    <button class="switch-row" role="switch" aria-checked="${c.drained}" data-action="toggleDrained">
+      <span><strong>Agua desalojada</strong>${c.drained ? '<br><small>desde 16:40</small>' : ''}</span>
+      <span class="switch-track"><i></i></span>
+    </button>
+    <label><strong>Nota (opcional)</strong>
+      <textarea data-field="note" placeholder="Ej.: rayos cerca, sin nadie en el agua">${c.note}</textarea></label>
+    <button class="btn btn-danger btn-big" data-action="sendClosure">${icon('send')}Enviar solicitud</button>`;
+}
+
+// ---- S5: Esperando respuesta ----
+function closeWaitScreen() {
+  // El estado cambia si el administrador responde (desde su panel o con el botón de demo)
+  const status = state.closure.status;
+  const estado =
+    status === 'approved' ? pill('Cierre aprobado hasta 18:00', 'circle-check', 'success') :
+    status === 'rejected' ? pill('Cierre rechazado', 'circle-x', 'danger') :
+    pill('Esperando respuesta', 'clock', 'warning');
+  // El botón de demo solo tiene sentido mientras se espera
+  const demo = status === 'pending'
+    ? '<button class="btn btn-demo" data-action="simulateApprove">Simular: Marta aprueba</button>'
+    : '';
+  return `
+    <div class="main-center" style="display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center">
+      <span class="ic-40">${icon('send', 'ic-40')}</span>
+      <p class="display">Solicitud enviada ${state.closure.time}</p>
+      ${estado}
+      <p>Responsable: <strong>Marta (coordinación)</strong></p>
+    </div>
+    <a class="btn btn-primary btn-big" href="tel:600000000">${icon('phone')}Llamar a Marta</a>
+    ${demo}`;
+}
+
+// ---- S6: Pedir material ----
+function materialScreen() {
+  const tabs = Object.keys(MATERIAL).map(cat =>
+    `<button role="tab" aria-selected="${cat === state.category}" data-action="setCategory" data-arg="${cat}">${cat}</button>`).join('');
+  const rows = MATERIAL[state.category].map(name => {
+    const q = state.cart[name] || 0;
+    return `<li class="card row ${q > 0 ? 'has-qty' : ''}">
+      <strong class="row-text">${name}</strong>
+      <div class="counter">
+        <button class="sq" data-action="qty" data-arg="${name}|-1" aria-label="Quitar ${name}" ${q === 0 ? 'disabled' : ''}>${icon('minus')}</button>
+        <span class="qty" aria-live="polite">${q}</span>
+        <button class="sq" data-action="qty" data-arg="${name}|1" aria-label="Añadir ${name}">${icon('plus')}</button>
+      </div></li>`;
+  }).join('');
+  const urgent = state.urgency === 'urgent';
+  return `
+    <h1>Pedir material</h1>
+    <div class="tabs" role="tablist">${tabs}</div>
+    <ul class="list">${rows}</ul>
+    <div class="seg" role="radiogroup" aria-label="Prioridad">
+      <button role="radio" aria-checked="${!urgent}" data-action="setUrgency" data-arg="normal">${!urgent ? icon('check') : ''}Normal</button>
+      <button role="radio" aria-checked="${urgent}" data-action="setUrgency" data-arg="urgent">${urgent ? icon('check') : ''}Urgente</button>
+    </div>`;
+}
+// Botón fijo inferior de S6
+function materialBar() {
+  const n = cartCount();
+  return `<div class="bar"><button class="btn btn-primary btn-big" data-action="sendOrder" ${n === 0 ? 'disabled' : ''}>
+    Enviar pedido (${plural(n)})</button></div>`;
+}
+
+// ---- S7: Turnos ----
+function shiftsScreen() {
+  const rows = state.shifts.map(s => `
+    <li><button class="card row" data-action="openSheet" data-arg="${s.id}" aria-label="Pedir cambio del turno ${s.day}">
+      <span class="row-icon">${icon('calendar-days')}</span>
+      <span class="row-text"><strong>${s.day} · ${s.hours}</strong><small>${s.pool}</small>
+        ${s.swap ? `<div class="row-meta">${pill('Cambio pendiente', 'clock', 'warning')}</div>` : ''}</span>
+      ${s.swap ? '' : icon('chevron-right')}
+    </button></li>`).join('');
+  const taken = state.substitute === 'taken';
+  return `
+    <h1>Turnos</h1>
+    <h2>Mis próximos turnos</h2>
+    <ul class="list">${rows}</ul>
+    <h2 class="section-title">Buscan sustituto</h2>
+    <div class="card">
+      <strong>Vie 20 jun · 10:00–18:00</strong>
+      <p class="small">Piscina Municipal El Soto · Ana R.</p>
+      <div style="margin-top:12px">${taken
+        ? pill('Aceptado ✓', 'circle-check', 'success')
+        : `<button class="btn btn-primary" data-action="takeSub">Lo cojo</button>`}</div>
+    </div>`;
+}
+// Hoja inferior "Pedir cambio"
+function sheetView() {
+  if (!state.sheet) return '';
+  const s = state.shifts[state.sheet.shiftId];
+  const opt = (id, text) => `<button class="option" role="radio" aria-checked="${state.sheet.option === id}"
+      data-action="setSheetOption" data-arg="${id}">${text}${state.sheet.option === id ? icon('check') : ''}</button>`;
+  return `<div class="backdrop" data-action="closeSheet"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Pedir cambio">
+      <h2>Pedir cambio</h2><small>${s.day} · ${s.hours}</small>
+      <div class="list" role="radiogroup">
+        ${opt('any', 'Lo cedo a cualquiera de mi piscina')}
+        ${opt('mate', 'Cambio con un compañero')}
+      </div>
+      <button class="btn btn-primary" data-action="sendSwap">Enviar</button>
+      <button class="btn btn-secondary" data-action="closeSheet">Cancelar</button>
+    </div>`;
+}
+
+// ---- S8: Solicitudes ----
+function requestsScreen() {
+  const all = allRequests();
+  return `
+    <h1>Solicitudes</h1>
+    <h2>Abiertas</h2>
+    ${requestList(all.filter(isOpen), 'No tienes solicitudes abiertas.')}
+    <h2 class="section-title">Historial</h2>
+    ${requestList(all.filter(r => !isOpen(r)), 'Todavía no hay historial.')}`;
+}
+
+/* ============ 11. ESTRUCTURA COMÚN DEL SOCORRISTA ============ */
+const SUB_SCREENS = ['close-reason', 'close-confirm', 'close-wait', 'material'];
+const BACK_TO = { 'close-reason': 'today', 'close-confirm': 'close-reason', 'close-wait': 'today', 'material': 'today' };
+
+function lifeguardHeader() {
+  const hasBack = SUB_SCREENS.includes(state.screen);
+  const back = hasBack ? `<button class="icon-btn" data-action="back" aria-label="Volver">${icon('arrow-left')}</button>` : '';
+  return `<header class="header ${hasBack ? 'has-back' : ''}">${back}
+    <div class="header-title"><strong>${POOL}</strong><small>${DATE}</small></div>
+    <button class="icon-btn" aria-label="Perfil">${icon('user-round')}</button></header>`;
+}
+// Banner rojo no descartable mientras haya un cierre aprobado
+function bannerView() {
+  if (state.closure.status !== 'approved') return '';
+  const r = REASONS[state.closure.reason];
+  return `<div class="banner" role="alert">${icon(r.icon)}<span>CERRADO POR ${r.phrase.toUpperCase()} · hasta 18:00</span></div>`;
+}
+// Barra de pestañas: tabs = [[id, texto, icono], ...]
+function navView(tabs, current, action) {
+  const buttons = tabs.map(([id, label, ic]) =>
+    `<button data-action="${action}" data-arg="${id}" ${id === current ? 'aria-current="page"' : ''}>${icon(ic)}${label}</button>`).join('');
+  return `<nav class="nav" aria-label="Navegación principal">${buttons}</nav>`;
+}
+function lifeguardView() {
+  const screens = {
+    'today': todayScreen, 'close-reason': closeReasonScreen, 'close-confirm': closeConfirmScreen,
+    'close-wait': closeWaitScreen, 'material': materialScreen, 'shifts': shiftsScreen, 'requests': requestsScreen
+  };
+  // las pantallas de cierre y material cuelgan de la pestaña "Hoy"
+  const tab = ['shifts', 'requests'].includes(state.screen) ? state.screen : 'today';
+  const tabs = [['today', 'Hoy', 'sun'], ['shifts', 'Turnos', 'calendar-days'], ['requests', 'Solicitudes', 'inbox']];
+  return lifeguardHeader() + bannerView()
+    + `<main class="main">${screens[state.screen]()}</main>`
+    + (state.screen === 'material' ? materialBar() : '')
+    + navView(tabs, tab, 'goTo') + sheetView();
+}
+
+/* ============ 12. ADMINISTRADOR (A1) ============ */
+function adminUrgentCard() {
+  const c = state.closure, r = REASONS[c.reason];
+  if (c.status === 'approved') {
+    return `<div class="card row">${pill('Cierre aprobado · El Soto cerrada hasta 18:00', 'circle-check', 'success')}</div>`;
+  }
+  if (c.status === 'rejected') {
+    return `<div class="card row">${pill('Cierre rechazado · se avisó al socorrista', 'circle-x', 'danger')}</div>`;
+  }
+  const water = c.drained ? pill('Agua desalojada', 'circle-check', 'success') : pill('Agua sin desalojar', 'triangle-alert', 'warning');
+  return `<div class="alert" style="flex-direction:column;background:var(--danger-bg);color:var(--ink)">
+    <div style="display:flex;gap:12px;color:var(--danger)">${icon(r.icon, 'ic-32')}
+      <strong>${POOL} solicita cierre por ${r.phrase}</strong></div>
+    <div class="row-meta"><span>${c.time}</span>${water}</div>
+    <div class="tiles">
+      <button class="btn btn-primary" data-action="adminApprove">Aprobar</button>
+      <button class="btn btn-secondary" data-action="adminReject">Rechazar</button>
+    </div></div>`;
+}
+// Solicitudes pendientes que ve el admin (sembradas + las que cree el socorrista)
+function adminOthers() {
+  const mine = state.requests.filter(r => r.status === 'pending');
+  return ADMIN_SEED.concat(mine);
+}
+function poolCard(name, open, checked, total, pending) {
+  const ok = checked === total;
+  return `<div class="card"><div class="row"><strong class="row-text">${name}</strong>
+      ${open ? pill('Abierta', 'door-open', 'success') : pill('Cerrada', 'lock', 'danger')}</div>
+    <div class="row-meta" style="margin-top:8px">
+      ${ok ? pill(`${checked}/${total} fichados`, 'circle-check', 'success') : pill(`${checked}/${total} fichados`, 'triangle-alert', 'warning')}
+      <small>${pending} solicitudes pendientes</small></div></div>`;
+}
+function adminPanel() {
+  const c = state.closure;
+  const sotoPending = state.requests.filter(r => r.status === 'pending').length + (c.status === 'pending' ? 1 : 0);
+  const pinosPending = ADMIN_SEED.length;
+  const others = adminOthers().map(r => `<li class="card row">
+      <span class="row-icon">${icon(TYPE_ICON[r.type])}</span>
+      <div class="row-text"><strong>${r.pool} · ${r.text}</strong>
+        <div class="row-meta"><small>${r.time}</small>${statusPill('pending')}</div></div></li>`).join('');
+  return `
+    <h2>Urgente</h2>${adminUrgentCard()}
+    <h2 class="section-title">Piscinas</h2>
+    ${poolCard(POOL, c.status !== 'approved', state.clock === 'out' ? 1 : 2, 2, sotoPending)}
+    ${poolCard('Comunidad Los Pinos', true, 1, 2, pinosPending)}
+    <h2 class="section-title">Otras solicitudes</h2>
+    <ul class="list">${others}</ul>`;
+}
+function adminView() {
+  const tabs = [['panel', 'Panel', 'layout-dashboard'], ['requests', 'Solicitudes', 'inbox'],
+                ['shifts', 'Turnos', 'calendar-days'], ['more', 'Más', 'menu']];
+  const body = state.adminTab === 'panel' ? adminPanel()
+    : `<div class="center" style="display:flex;flex-direction:column;gap:12px;padding-top:48px">${icon('construction', 'ic-40')}
+       <h2>Próximamente en el prototipo</h2><p class="small">Esta sección aún no está diseñada.</p></div>`;
+  return `<header class="header"><div class="header-title"><strong>Panel · Empresa</strong><small>${DATE}</small></div>
+      <button class="icon-btn" aria-label="Perfil">${icon('building-2')}</button></header>
+    <main class="main">${body}</main>` + navView(tabs, state.adminTab, 'adminTab');
+}
+
+/* ============ 13. RENDER ============ */
+let lastView = '';   // para saber si seguimos en la misma pantalla
+function render() {
+  // guardamos scroll y foco para que redibujar no moleste
+  const oldMain = document.querySelector('.main');
+  const scroll = oldMain ? oldMain.scrollTop : 0;
+  const active = document.activeElement;
+  const focusKey = active && active.dataset && active.dataset.action
+    ? `[data-action="${active.dataset.action}"]` + (active.dataset.arg !== undefined ? `[data-arg="${active.dataset.arg}"]` : '') : null;
+
+  document.getElementById('app').innerHTML = state.role === 'lifeguard' ? lifeguardView() : adminView();
+  if (window.lucide) lucide.createIcons();      // pinta los iconos nuevos
+
+  const view = state.role + state.screen + state.adminTab;
+  if (view === lastView) document.querySelector('.main').scrollTop = scroll;
+  lastView = view;
+  if (focusKey) { const el = document.querySelector('#app ' + focusKey); if (el) el.focus(); }
+
+  // estado del selector de rol
+  document.getElementById('role-lifeguard').setAttribute('aria-pressed', state.role === 'lifeguard');
+  document.getElementById('role-admin').setAttribute('aria-pressed', state.role === 'admin');
+}
+
+// Aviso de 3 segundos
+let toastTimer;
+function showToast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+const vibrate = () => navigator.vibrate?.(50);
+function go(screen) { state.screen = screen; render(); }
+
+/* ============ 14. ACCIONES (data-action="nombre") ============ */
+const actions = {
+  // --- demo ---
+  setRole(role) { state.role = role; render(); },
+  reset() { state = makeState(state.role); document.getElementById('toast').classList.remove('show'); render(); },
+  goTo(screen) { go(screen); },
+  back() { go(BACK_TO[state.screen]); },
+  adminTab(tab) { state.adminTab = tab; render(); },
+
+  // --- fichaje ---
+  clockIn() { state.clock = 'in'; vibrate(); showToast('Entrada fichada 10:58 ✓'); render(); },
+  clockOut() { state.clock = 'done'; state.offline = false; vibrate(); showToast('Hoy: 8 h 02 min'); render(); },
+  toggleOffline() { state.offline = !state.offline; render(); },
+
+  // --- cierre ---
+  startClosure() {
+    // si ya hay una solicitud esperando, volvemos a su pantalla
+    go(state.closure.sent && state.closure.status === 'pending' ? 'close-wait' : 'close-reason');
+  },
+  // "Agua desalojada" empieza desactivado: lo tiene que confirmar el socorrista, no suponerlo la app
+  chooseReason(i) { Object.assign(state.closure, { reason: Number(i), drained: false }); go('close-confirm'); },
+  toggleDrained() { state.closure.drained = !state.closure.drained; render(); },
+  sendClosure() {
+    Object.assign(state.closure, { sent: true, status: 'pending', time: '16:42' });
+    vibrate();
+    go('close-wait');
+  },
+  simulateApprove() { state.closure.status = 'approved'; showToast('Marta ha aprobado el cierre'); go('today'); },
+
+  // --- material ---
+  openMaterial() { go('material'); },
+  setCategory(cat) { state.category = cat; render(); },
+  qty(arg) {
+    const [name, delta] = arg.split('|');
+    const next = (state.cart[name] || 0) + Number(delta);
+    state.cart[name] = Math.max(0, Math.min(20, next));
+    render();
+  },
+  setUrgency(u) { state.urgency = u; render(); },
+  sendOrder() {
+    const n = cartCount();
+    if (n === 0) return;
+    const urgent = state.urgency === 'urgent' ? ' · Urgente' : '';
+    state.requests.unshift({ type: 'material', pool: 'El Soto', text: `Pedido de material · ${plural(n)}${urgent}`, time: '11:12', status: 'pending' });
+    state.cart = {}; state.urgency = 'normal';
+    vibrate(); showToast('Pedido enviado ✓');
+    go('today');
+  },
+
+  // --- turnos ---
+  openSheet(id) {
+    if (state.shifts[id].swap) return;   // ya tiene cambio pendiente
+    state.sheet = { shiftId: Number(id), option: 'any' }; render();
+  },
+  setSheetOption(opt) { state.sheet.option = opt; render(); },
+  closeSheet() { state.sheet = null; render(); },
+  sendSwap() {
+    const s = state.shifts[state.sheet.shiftId];
+    s.swap = true;
+    state.requests.unshift({ type: 'shift', pool: 'El Soto', text: `Cambio de turno · ${s.day}`, time: '11:15', status: 'pending' });
+    state.sheet = null;
+    vibrate(); showToast('Solicitud de cambio enviada ✓');
+    render();
+  },
+  takeSub() { state.substitute = 'taken'; showToast('Turno aceptado ✓'); render(); },
+
+  // --- administrador ---
+  adminApprove() { state.closure.status = 'approved'; showToast('Cierre aprobado ✓'); render(); },
+  adminReject() { state.closure.status = 'rejected'; showToast('Cierre rechazado'); render(); }
+};
+
+/* ============ 15. EVENTOS ============ */
+// Un solo "oyente" de clics: busca el data-action más cercano y ejecuta esa acción
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const fn = actions[el.dataset.action];
+  if (fn) fn(el.dataset.arg);
+});
+// La nota se guarda sin redibujar (así no se pierde el cursor)
+document.addEventListener('input', e => {
+  if (e.target.dataset.field === 'note') state.closure.note = e.target.value;
+});
+
+render();
+</script>
+</body>
+</html>

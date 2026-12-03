@@ -1,0 +1,262 @@
+# Decision log
+
+Registro breve de decisiones importantes. Formato: **qué** · **por qué** · **alternativa descartada**.
+
+Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida · ⏸ aplazada
+
+> Las decisiones sustituidas no se borran: enseñan cómo evolucionó el proyecto, y eso forma parte del caso de estudio.
+
+---
+
+## v2: Conexión socorrista ↔ empresa
+
+### D8 · Cambio de enfoque: de cuaderno personal a herramienta de equipo ✅
+*2026-12-02*
+- **Qué:** la app conecta a los socorristas de cada piscina con los administradores de la empresa. El MVP cubre fichar, gestionar turnos, solicitar cierres (con aprobación) y pedir material.
+- **Por qué:** en la empresa real se implantó una web de fichaje que nadie usa. Es un problema real, con un usuario que paga (la empresa) y una métrica clara: el porcentaje de turnos fichados. Tiene más valor que un cuaderno personal y es un caso de estudio más potente.
+- **Descartado:** mantener la v1 (registro personal de agua, incidencias y checklist).
+
+### D9 · Backend con Supabase (sustituye a D5) ✅
+*2026-12-02 · confirmada*
+- **Qué:** React + Vite + Tailwind en el cliente, y **Supabase** (base de datos Postgres, autenticación, tiempo real y Edge Functions) como backend. La PWA guarda en el móvil lo que haga falta para funcionar sin conexión.
+- **Por qué:** con varios usuarios, aprobaciones y notificaciones, localStorage ya no sirve. Supabase usa **SQL relacional**, que encaja con empresa → piscinas → socorristas → turnos. Sus **políticas por fila (RLS)** impiden que un socorrista vea datos de otra piscina. Tiene un plan gratuito y su cliente JavaScript es sencillo.
+- **Descartado:** Firebase (base de datos de documentos, peor para relaciones y consultas de informes), un backend propio en Node (más código que mantener) y seguir solo con localStorage (no permite multiusuario).
+- **Riesgo:** las **notificaciones push en iPhone** solo funcionan si la PWA está instalada en la pantalla de inicio (iOS 16.4 o posterior). Hay que diseñar el paso de "Instalar app" y tener un plan B (el botón de llamar).
+
+### D10 · Controles de agua fuera del MVP ⏸
+*2026-12-02*
+- **Qué:** el registro de pH, cloro, agua depurada, etc. no entra en el MVP.
+- **Por qué:** el socorrista entiende que la normativa obliga a llevarlo en papel. Si es así, digitalizarlo duplica el trabajo en lugar de ahorrarlo.
+- **Pendiente:** verificarlo. El RD 742/2013 exige llevar un registro de los controles, pero no está claro si debe ser en papel o si admite uno electrónico. Puede depender de la comunidad autónoma. Preguntarlo en las entrevistas (pregunta 9 del administrador).
+- **Descartado:** digitalizarlo de todas formas.
+
+### D11 · Acceso con DNI + PIN, con alta hecha por el administrador 🟡
+*2026-12-02*
+- **Qué:** el administrador da de alta al socorrista con su DNI y lo asigna a una o varias piscinas. En el primer acceso el socorrista crea un **PIN de 6 dígitos** y la sesión queda abierta en su móvil.
+- **Por qué:** el DNI ya lo tiene la empresa, así que no hay que pedir correos. El PIN es rápido de teclear. Con la sesión abierta, fichar no requiere volver a identificarse (es la causa probable del fracaso de la web actual).
+- **Ojo:** el DNI **no es un secreto**, así que no puede ser la contraseña. Por eso hace falta el PIN.
+- **Descartado:** correo y contraseña (más fricción, y muchos no miran el correo) y SMS con código (cuesta dinero por mensaje).
+
+### D12 · Ubicación al fichar: solo en el momento del fichaje y opcional por empresa 🟡
+*2026-12-02*
+- **Qué:** si la empresa lo activa, al fichar se guarda la ubicación de ese instante y se comprueba que está cerca de la piscina. No hay seguimiento continuo.
+- **Por qué:** da credibilidad al registro sin vigilar a la plantilla. Es un dato personal (RGPD), así que debe informarse y limitarse al mínimo.
+- **Descartado:** seguimiento de ubicación durante el turno (desproporcionado) y no usar ubicación nunca. Dejamos la decisión a cada empresa.
+
+### D13 · Desalojar el agua no se aprueba; cerrar la instalación sí ✅
+*2026-12-02*
+- **Qué:** la solicitud de cierre recuerda que hay que desalojar el agua de inmediato si hay peligro. La aprobación solo afecta al cierre de la instalación. Junto al estado "esperando respuesta" siempre hay un botón para llamar.
+- **Por qué:** una app nunca debe retrasar una acción de seguridad. Si el flujo diera a entender "espera a que te aprueben", sería peligroso.
+- **Descartado:** un único botón de "solicitar cierre" sin esa distinción.
+
+### D14 · Fichaje con 1 toque, recordatorio y modo sin conexión ✅
+*2026-12-02*
+- **Qué:** "Fichar" es el botón principal de Hoy. Hay notificaciones al empezar y al acabar el turno. Sin cobertura, el fichaje se guarda en el móvil y se envía después, marcado como "sin conexión". Las correcciones se piden al administrador y nunca se editan sin dejar rastro.
+- **Por qué:** ataca la fricción y el olvido, las dos causas probables (H1, H2) de que nadie fiche en la web actual. Además, el registro de jornada es un documento legal.
+- **Descartado:** fichar desde una sección secundaria, o permitir editar fichajes libremente.
+
+### D15 · Encuesta anónima antes de las entrevistas ✅
+*2026-12-02*
+- **Qué:** un Google Form anónimo para compañeros socorristas (ver `survey.md`), generado con un script para que quede versionado en el repo.
+- **Por qué:** la encuesta da **cantidades** (cuántos no fichan y por qué), las entrevistas dan el **porqué**. Además, la última pregunta sirve para reclutar entrevistados. El anonimato es imprescindible para que la gente admita que no ficha.
+- **Descartado:** solo entrevistas (pocas voces, sin datos que cuantificar) y una encuesta con nombre (respuestas maquilladas).
+
+### D16 · Prototipo navegable en HTML antes de escribir la app en React ✅
+*2026-12-02*
+- **Qué:** *(retirado en D21)* un prototipo de un solo archivo (`prototype/index.html`), con datos inventados, que enseña los flujos del socorrista y el panel del administrador.
+- **Por qué:** es barato de cambiar, se abre sin instalar nada y se puede **probar con compañeros** (incluso durante las entrevistas) antes de comprometerse con React y Supabase. Además deja en el portfolio un paso intermedio del proceso.
+- **Descartado:** Figma (más tiempo para aprenderlo, y el prototipo no se puede abrir en el móvil sin cuenta) y empezar directamente en React (cada cambio de diseño cuesta más y se mezcla con decisiones técnicas).
+
+### D17 · Tema claro, amarillo solo para fichar y tipografía Atkinson Hyperlegible ✅
+*2026-12-02*
+- **Qué:** fondo claro con texto casi negro (contraste ≥ 7:1). El amarillo socorrista (`#FFD400`) se reserva para el botón de fichar y el rojo solo significa peligro. La tipografía es Atkinson Hyperlegible, con 18 px como mínimo. Detalle en `design-system.md`.
+- **Por qué:** al sol se lee mejor un tema claro con mucho contraste. Un solo color de marca, y en un solo sitio, hace que la acción principal sea imposible de no ver. La tipografía está diseñada para baja visión, y los reflejos producen una "baja visión" temporal.
+- **Descartado:** tema oscuro (refleja más y cuesta más leerlo al sol), rojo como color de marca (chocaría con su significado de peligro) e Inter o la fuente del sistema (confunden más `1 l I` y `0 O`).
+
+---
+
+## v3: Base real de la app
+
+### D18 · Producto neutro, sin marca de ninguna empresa ✅
+*2026-12-03*
+- **Qué:** la app no lleva logos, nombres ni colores de la empresa donde trabaja el autor. Se presenta como un producto neutro ("Vigía").
+- **Por qué:** usar la marca de una empresa sin su permiso puede infringir sus derechos de marca. Además, así se le puede ofrecer como producto propio y personalizarlo después (logo y colores de cada cliente, lo que se suele llamar *marca blanca*).
+- **Descartado:** diseñar con la marca de la empresa desde el principio.
+
+### D19 · Acceso común con DNI + contraseña; el rol lo decide la base de datos (modifica D11) ✅
+*2026-12-03*
+- **Qué:** una sola pantalla de acceso (iniciar sesión / crear cuenta) para todos. Se entra con **DNI o NIE + contraseña** (mínimo 8 caracteres). Toda cuenta nueva es **socorrista**. El rol **admin** se asigna desde la base de datos y nunca desde la app.
+- **Cómo:** Supabase Auth exige un correo, así que el DNI se convierte en un correo interno que nunca recibe nada (`12345678z@dni.vigia.local`), con la confirmación por correo desactivada. Un trigger crea el perfil (DNI, nombre, rol). El DNI **se saca del correo de acceso**, no de lo que manda el formulario, para que nadie pueda registrarse con el DNI de otra persona (lo detectó la revisión de código). Las políticas RLS impiden que un usuario cambie su propio rol. El DNI se valida (letra de control incluida) en la app **y** en la base de datos.
+- **Por qué:** si el rol se eligiera al registrarse, cualquiera podría hacerse administrador. Contraseña en lugar de PIN porque es lo estándar en Supabase Auth y lo que pidió el autor. La sesión sigue abierta en el móvil, así que fichar sigue siendo cosa de 1 toque.
+- **Descartado:** PIN de 6 dígitos (D11) y elegir el rol en el registro.
+- **Pendiente:** más adelante, que sea el administrador quien dé de alta o invite a sus socorristas (D11 original), y vincular perfiles a empresas y piscinas.
+
+### D20 · Dos interfaces: socorrista para móvil, jefe para ordenador ✅
+*2026-12-03*
+- **Qué:** después del acceso, la app abre una interfaz u otra según el rol. La del socorrista está pensada para el móvil (una columna, botones grandes) y la del jefe para el monitor (menú lateral, tablas y paneles).
+- **Por qué:** sus tareas y su contexto no se parecen. El socorrista está de pie junto al agua y el jefe gestiona varias piscinas desde la oficina. Esto concreta la arquitectura de `information-architecture.md`, que proponía para el admin un panel responsive.
+- **Descartado:** una sola interfaz responsive para los dos.
+
+### D21 · Retirar el prototipo HTML y empezar por la base de datos ✅
+*2026-12-03*
+- **Qué:** se borra `prototype/` (queda en el historial de git, commit `6f8d5d9`) y se empieza la app real con la base de datos y el acceso.
+- **Por qué:** el autor prefiere construir sobre la base real. El prototipo ya cumplió su función de concretar flujos y estilo, y lo aprendido sigue en `screens.md` y `design-system.md`.
+- **Descartado:** mantener el prototipo en paralelo a la app.
+
+### D22 · Sin registro libre: el jefe da de alta y se activa por correo (sustituye la parte de registro de D19) 🔁
+*Sustituida por D23 y D24:* la empresa no tiene los correos de la plantilla, así que la invitación por correo no sirve. Se mantienen el "sin registro libre", la recuperación por correo y la seguridad de los enlaces.
+*2026-12-03*
+- **Qué:** desaparece "Crear cuenta".
+  - El **administrador da de alta** a cada socorrista con su DNI, su nombre y su **correo personal**.
+  - El socorrista recibe un **enlace de activación** y elige su contraseña.
+  - Se sigue entrando con **DNI + contraseña**.
+  - **"He olvidado mi contraseña"** manda un enlace al correo personal.
+- **Por qué:** con un registro libre nunca se sabe quién hay detrás: cualquiera podía registrarse con el DNI de un compañero. Ahora la identidad la garantiza la empresa (que ya la comprobó al contratar) y el acceso al correo personal. También responde a la duda legal: el DNI es un dato personal que la empresa ya trata por el contrato y el registro de jornada, no se usa como contraseña y no se muestra a otros trabajadores.
+- **Cómo:**
+  - **Funciones del servidor** (Supabase Edge Functions): `alta-socorrista`, solo para admins, y `recuperar-contrasena`, que responde siempre lo mismo para no revelar qué DNIs existen y manda como mucho un correo cada 2 minutos por DNI. Usan la clave secreta, que nunca llega al navegador.
+  - **Enlaces:** son de un solo uso y caducan.
+  - **Correos:** se envían con Resend. Si no hay servicio de correo configurado, el alta devuelve el enlace para que el jefe lo envíe a mano.
+  - **Correo de la cuenta:** sigue siendo el interno basado en el DNI. El correo personal se guarda en el perfil.
+  - **Primer administrador:** se crea a mano desde Supabase.
+- **Descartado:**
+  - **Registro libre con correo:** no impide usar el DNI de otro.
+  - **Usar el correo personal como correo de la cuenta:** entrar con DNI exigiría buscar el correo a partir del DNI desde el navegador, y eso permitiría averiguar el correo de cualquiera.
+  - **Verificar el documento de identidad con fotos:** desproporcionado para este caso.
+- **Pendiente legal antes de usarlo con datos reales:**
+  - Contrato de encargado del tratamiento con la empresa (art. 28 del RGPD).
+  - Información a los trabajadores.
+  - Revisión por un profesional.
+  - Mientras tanto, solo DNIs de prueba.
+
+### D23 · Cada socorrista activa su cuenta con DNI + nº de la Seguridad Social ✅
+*2026-12-03*
+- **Qué:** el socorrista abre un enlace general (`/?activar`) y escribe su **DNI** y su **NUSS**. Si coinciden con la plantilla que importó la empresa, elige su contraseña y deja su **correo personal**, que solo sirve para recuperar la contraseña. Está dentro en un minuto, sin salir de la app.
+- **Por qué el NUSS:** la empresa lo tiene seguro (lo necesita para dar de alta en la Seguridad Social) y viene en cada nómina. Un compañero no lo sabe. El teléfono no serviría porque se ve en cualquier grupo de WhatsApp, y la fecha de nacimiento la saben amigos y compañeros.
+- **Por qué no confirmar antes el correo:** en el móvil, cada salto a otra app hace que se pierda gente. La identidad ya la demuestra el NUSS, y el correo solo hace falta para recuperar la contraseña.
+- **Seguridad y datos:**
+  - **No se guarda el NUSS**, solo su huella: HMAC-SHA256 con una clave secreta del servidor (`NUSS_SECRETO`).
+  - **La huella está en una tabla (`activaciones`)** que nadie puede leer desde la app, y se **borra al activar la cuenta**.
+  - **5 intentos fallidos** bloquean la activación de ese DNI hasta que el jefe la desbloquee.
+  - **El mensaje de error es siempre el mismo**, para no revelar qué DNIs existen.
+- **Descartado:**
+  - **Invitación por correo (D22):** la empresa no tiene los correos.
+  - **Últimos dígitos del teléfono o fecha de nacimiento:** fáciles de conocer.
+  - **SMS con código:** cuesta dinero por mensaje.
+  - **Que el jefe apruebe cada activación:** demasiado trabajo con cientos de personas.
+- **Pendiente legal:** usar el NUSS para verificar la identidad es un uso nuevo de ese dato. Hay que mencionarlo en la información a los trabajadores.
+
+### D24 · La plantilla se importa desde Excel; nadie se borra, se da de baja ✅
+*2026-12-03*
+- **Qué:** el jefe sube un Excel o CSV (nombre, DNI, NUSS, teléfono). La app reconoce las columnas y enseña una **vista previa editable** que marca errores y avisos: DNI o NUSS mal, repetidos, falta de NUSS o de teléfono. Importa por tandas con una barra de progreso, y las filas que fallan quedan para corregirlas y reintentarlas. Después, todo sigue **editable** desde la tabla de la plantilla. Cada persona tiene un estado: **pendiente** (importada, sin activar), **activo** o **de baja**.
+- **Por qué:** con cientos o miles de socorristas, dar de alta uno a uno no lo acepta ninguna empresa. No sabemos cómo es su Excel (si tiene a todos los de siempre o solo a los de esta temporada), así que la vista previa permite filtrar y corregir antes de importar. Al importar la temporada siguiente, quien estaba de baja y vuelve a aparecer se **reactiva** solo.
+- **Nunca se borra a nadie:** el registro de jornada se conserva **4 años**. Dar de baja bloquea el acceso, pero mantiene los datos.
+- **Técnica:**
+  - **Lectura del archivo:** `read-excel-file` para `.xlsx` y `papaparse` para `.csv`. Descartado el paquete `xlsx` de npm, que está desactualizado y tiene vulnerabilidades conocidas.
+  - **Guardado:** una función del servidor guarda las filas de 200 en 200.
+- **Descartado:** alta una a una como única vía (se mantiene para casos sueltos) y borrar a quien deja de trabajar.
+
+### D25 · El enlace se reparte por WhatsApp: lista de difusión o botón por persona ✅
+*2026-12-03*
+- **Qué:** la app da al jefe dos opciones:
+  1. **Mensaje y enlace general** para pegar en una **lista de difusión** de WhatsApp. A cada uno le llega por privado y nadie ve a los demás.
+  2. **Botón "WhatsApp" en cada fila** de la plantilla, que abre el chat con el mensaje ya escrito (enlace `wa.me`), para los rezagados o los nuevos.
+- **Por qué:** la empresa no tiene grupo ni correos, pero sí os escribe por WhatsApp desde un móvil. Ninguna de las dos opciones cuesta dinero ni exige configurar nada.
+- **Descartado por ahora:** un WhatsApp automático a cada persona con la **API de WhatsApp Business**. Exige verificar la empresa ante Meta, usar plantillas aprobadas y pagar por mensaje. Es un buen extra de pago para más adelante ("subes el Excel y a cada uno le llega su WhatsApp").
+
+---
+
+### D26 · Ajustes tras la revisión de seguridad ✅
+*2026-12-03*
+- **Qué:**
+  - La comprobación del NUSS al activar se hace en **una sola función de la base de datos** (`comprobar_nuss`). Reserva la fila, compara y cuenta el intento fallido a la vez.
+  - Al **reimportar** el Excel, el NUSS de quien ya activó su cuenta se ignora (antes daba error en todas esas filas).
+  - Los **administradores** no se pueden editar, dar de baja ni reactivar desde la plantilla ni desde una importación.
+  - No se puede borrar desde el panel de Supabase la cuenta de alguien con perfil: siempre se usa la baja.
+- **Por qué:**
+  - Con la comprobación en varios pasos, muchos intentos enviados a la vez se saltaban el límite de 5.
+  - Además, el tiempo de respuesta delataba qué DNI estaban pendientes de activar.
+  - Una importación podía devolver el acceso a un jefe dado de baja.
+- **Descartado:** comprobarlo en la función del servidor con un bloqueo propio. Es más código y más fácil equivocarse que dejar que lo haga Postgres en una transacción.
+
+### D27 · Los administradores se añaden desde la app y se activan como un socorrista ✅
+*2026-12-03*
+- **Qué:**
+  - En la sección "Administradores", un jefe añade a otro con su DNI y su NUSS. Ese jefe activa su cuenta con el mismo enlace que los socorristas.
+  - Mientras no la active, se pueden corregir sus datos o anular la invitación.
+  - Una vez activa, solo se le puede dar de baja desde Supabase.
+  - Solo el primer administrador se crea a mano. Lo ideal es que lo haga la empresa en su propio proyecto de Supabase.
+- **Por qué:**
+  - Los jefes no tienen por qué darle sus datos a quien desarrolla la app.
+  - Bloquear la baja de admins activos desde la app evita que un jefe deje fuera a otro.
+- **Descartado:** crear todos los admins a mano en Supabase. Obliga a que alguien con acceso al proyecto vea sus datos y a tocar SQL cada vez.
+
+### D28 · Fichaje: piscinas asignadas, hora del servidor y registros que no se editan ✅
+*2026-12-03*
+- **Qué:**
+  - El jefe da de alta **piscinas** y **asigna** socorristas a cada una. Una persona puede estar en varias.
+  - El socorrista ficha la **entrada** en una de sus piscinas y después la **salida**. Como mucho puede tener una entrada abierta.
+  - La hora la pone **el servidor** (`now()`), nunca el móvil. Los fichajes solo se crean con las funciones `fichar_entrada` y `fichar_salida`: desde la app no se pueden editar ni borrar.
+  - Las piscinas se **archivan**, no se borran, porque sus fichajes deben conservarse 4 años.
+  - El jefe ve quién está en turno ahora, consulta por fechas y piscina, y **exporta a CSV** para Excel o Inspección.
+- **Por qué:**
+  - El registro de jornada es un documento legal. Si la hora la pusiera el móvil, bastaría con cambiar el reloj para falsearla.
+  - Que nadie pueda editar un fichaje es lo que le da valor como prueba, tanto para la empresa como para el trabajador.
+  - Asignar piscinas limita dónde puede fichar cada uno y es la base de "1/2 ⚠" en el panel del jefe (S-Panel).
+- **Aplazado:**
+  - **Fichar sin conexión.** Necesita guardar la hora del móvil y marcarla como "sin conexión", tal como pedía D14. Por ahora, sin cobertura no se puede fichar y la app lo dice.
+  - **Correcciones de fichaje con aprobación del jefe.** Se harán como una solicitud nueva, sin tocar el fichaje original.
+  - **Turnos planificados y recordatorios.**
+  - **Ubicación al fichar (D12).**
+- **Excepción:** al dar de **baja** a alguien que está en turno, el sistema cierra su fichaje con la hora de la baja. Si no, quedaría abierto para siempre y nadie podría cerrarlo.
+- **Limitación conocida:** las horas y los filtros por día usan la zona horaria del dispositivo. Es correcto en la península y en Canarias, pero un jefe que consulte desde otra zona vería los días desplazados.
+- **Descartado:** dejar que el jefe edite los fichajes a mano. Es más rápido, pero no deja rastro y quita valor legal al registro.
+
+### D29 · El socorrista solo ficha, y siempre ve dónde está su piscina ✅
+*2026-12-03*
+- **Qué:** la pantalla del socorrista se queda, de momento, solo con fichar la entrada y la salida, y únicamente si tiene una piscina asignada. Arriba ve su piscina (nombre y dirección) con un botón **"Cómo llegar"** que abre la ruta en Google Maps. La **dirección de la piscina pasa a ser obligatoria** (`003_direccion_obligatoria.sql`). En la plantilla del jefe aparece la columna **Piscina** ("Sin asignar" si aún no tiene).
+- **Por qué:** el socorrista usa el móvil al sol y con prisa: cuanto menos haya en pantalla, antes ficha. "Cómo llegar" le resuelve "¿a dónde tengo que ir hoy?" sin preguntar a nadie. Sin dirección no hay ruta, por eso es obligatoria. El jefe necesita ver de un vistazo a quién le falta piscina.
+- **Cómo:** un enlace normal de Google Maps con la dirección como destino (sin clave ni coste). No se carga nada de Google hasta que la persona lo pulsa. "Mis fichajes" se guarda en el código para recuperarlo más adelante.
+- **Cambio (mismo día):** al principio había un **mapa incrustado** encima. Se quitó porque ocupaba mucho en el móvil y ponía cookies de Google en cada visita.
+- **Descartado (por ahora):** una **foto** del sitio (Street View Static API). Necesita una clave de Google Cloud con facturación activada. Es barato, pero es una cuenta más que tendría que pagar la empresa. Se puede añadir más adelante.
+
+### D30 · Diseño profesional: dos públicos, una misma marca blanca ✅
+*2026-12-03*
+- **Qué:** nueva identidad visual sin nombre de producto: se quita "Vigía" y la app se presenta como "Fichajes y turnos", con un símbolo propio (aro salvavidas sobre olas, en SVG). La paleta es **azul marino + azul agua**, inspirada en el logo de la empresa cliente pero sin usarlo, y se mantiene el **amarillo solo para fichar**. **Ningún emoji**: todos los iconos son SVG (lucide-react).
+  - **Socorrista (móvil, al sol):** cabecera azul marino, tarjeta de la piscina con "Cómo llegar", y un botón amarillo de 128 px abajo, al alcance del pulgar. En turno, una tarjeta verde con el tiempo en grande.
+  - **Jefe (ordenador, y móvil de piscina en piscina):** barra lateral azul marino con iconos en el ordenador; en el móvil, una barra superior con botón "Menú" que abre las secciones en un panel. Las tablas se convierten en **tarjetas** en el móvil (clase `.tabla-tarjetas` + `data-etiqueta`).
+  - **Acceso:** en el ordenador, dos columnas (mensaje de marca a la izquierda, formulario a la derecha); en el móvil, una franja de marca con olas y el formulario en tarjeta.
+- **Por qué:** la app se vende a empresas distintas, así que no debe llevar el nombre ni el logo de ninguna. Los emojis se ven distintos en cada móvil y restan seriedad; los SVG son nítidos y coherentes. El azul conecta con el agua y con el cliente actual sin copiarlo.
+- **Descartado:** usar el logo de la empresa (rompe la marca blanca) y un modo oscuro para el socorrista (al sol se lee peor que fondo claro con texto oscuro).
+
+### D31 · Nombre: SocoCheck ✅
+*2026-12-03*
+- **Qué:** el producto se llama **SocoCheck** en el portfolio, en GitHub y en la pantalla de acceso. A cada empresa cliente se le mostrará su propio nombre (marca blanca).
+- **Por qué:** "soco" es como se llaman entre ellos los socorristas, y "check" ya es una palabra de uso diario en español que suena a acción rápida, que es lo que hace la app.
+- **Descartado:** Vigía (no gustaba), y nombres como Corchera, Relevo o Boya.
+
+## v1: Cuaderno personal (histórico)
+
+### D1 · Organizar la app por momento del turno (pantalla "Hoy") ✅
+*2026-12-02* · Se mantiene en la v2 para la app del socorrista.
+- **Qué:** la pantalla de inicio es un panel del momento actual.
+- **Por qué:** al entrar a turno las preguntas son "¿qué hago ahora?" y "¿está todo bien?".
+- **Descartado:** inicio con un menú por tipo de dato.
+
+### D2 · Barra inferior de 4 pestañas 🔁
+*2026-12-02* · **Sustituida en la v2** por 3 pestañas en la app del socorrista (Hoy · Turnos · Solicitudes) y una navegación propia para el administrador.
+- **Por qué sigue valiendo la idea:** alcance del pulgar con una mano, opciones siempre visibles y objetivos grandes.
+
+### D3 · Incidencias en dos tiempos: hora primero, detalles después ⏸
+*2026-12-02* · **Aplazada:** las incidencias salen del MVP de la v2. La idea se reutilizará si vuelven.
+
+### D4 · Controles de agua precargados con botones −/+ ⏸
+*2026-12-02* · **Aplazada** junto con los controles de agua (D10).
+
+### D5 · v1 sin backend, solo localStorage 🔁
+*2026-12-02* · **Sustituida por D9:** el enfoque multiusuario necesita backend.
+
+### D6 · Datos personales mínimos en incidencias ⏸
+*2026-12-02* · **Aplazada** con las incidencias. El principio de guardar lo mínimo se aplica en la v2 a D11 y D12.
+
+### D7 · Rangos de agua configurables (RD 742/2013) ⏸
+*2026-12-02* · **Aplazada** con los controles de agua (D10).

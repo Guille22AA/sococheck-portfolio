@@ -1,0 +1,59 @@
+# SocoCheck · UX/UI case study
+
+A web app that connects pool lifeguards with the company that manages their pools. Lifeguards clock in and out from their phone in one tap; managers run staff, pools and working-time records from a dashboard that works on desktop and on the phone.
+
+This repository is the **portfolio case study**: research, design decisions, screenshots and the first clickable prototype. The production code lives in a private repository.
+
+## The problem
+
+Spanish law requires companies to record every worker's daily start and end time and keep it for 4 years. The company behind this project had a web-based clock-in tool that **nobody actually used**: lifeguards work outdoors, in the sun, with wet hands, and the tool was built for an office.
+
+**Design goal:** make clocking in so fast that lifeguards barely need to look at the phone, and give managers a reliable legal record without extra work.
+
+## Process
+
+| Step | Document |
+| --- | --- |
+| Problem statement | [problem-statement.md](docs/process/problem-statement.md) |
+| Anonymous survey (before interviews) | [survey.md](docs/process/survey.md) |
+| Interview guide | [interview-guide.md](docs/process/interview-guide.md) |
+| Personas | [personas.md](docs/process/personas.md) |
+| User flows | [user-flows.md](docs/process/user-flows.md) |
+| Information architecture | [information-architecture.md](docs/process/information-architecture.md) |
+| Design system | [design-system.md](docs/process/design-system.md) |
+| Screen decisions | [screens.md](docs/process/screens.md) |
+| **Decision log (31 decisions, with what was discarded and why)** | [decisions.md](docs/process/decisions.md) |
+
+The research and decision documents are written in Spanish, the language of the users.
+
+## Key decisions
+
+- **From personal notebook to team tool** (D8). The first idea was an app for one lifeguard; research showed the real pain was between lifeguards and the company.
+- **One tap to clock in, server time only** (D14, D28). The clock-in button is the only yellow element in the app. The time is always set by the server, never by the phone, and records can't be edited from the app, so the log has legal value.
+- **No public sign-up** (D22–D25). The manager imports the staff list from Excel and shares one activation link through WhatsApp. Each lifeguard activates their account with their national ID + social security number, which is only stored as a fingerprint.
+- **Two audiences, one white-label brand** (D20, D30). The lifeguard screen is a minimal mobile view designed for direct sunlight. The manager dashboard is designed for desktop but collapses into a mobile menu with tables that turn into cards, because managers move between pools all day. No company logo, no emojis: SVG icons only.
+- **Less is more on the lifeguard side** (D29). Their screen shows only their pool, a "directions" link and the clock-in button. An embedded map was tried and removed: it took too much space and loaded third-party cookies.
+
+## Screenshots
+
+| Sign in (desktop) | Sign in (mobile) |
+| --- | --- |
+| ![Sign-in screen on desktop](screenshots/login-escritorio.jpg) | ![Sign-in screen on mobile](screenshots/login-movil.jpg) |
+
+| Lifeguard: ready to clock in | Lifeguard: on shift |
+| --- | --- |
+| ![Lifeguard home with the yellow clock-in button](screenshots/socorrista-fichar.jpg) | ![Lifeguard on shift, with elapsed time and clock-out button](screenshots/socorrista-en-turno.jpg) |
+
+Manager dashboard screenshots coming soon.
+
+## First prototype
+
+The [clickable HTML prototype](https://guille22aa.github.io/sococheck-portfolio/prototype/) (v0, under the earlier working title "Vigía") was used to test the flows before writing the real app (D16).
+
+## Stack
+
+React + Vite + Tailwind CSS, Supabase (Postgres with row-level security, Auth, Edge Functions), EU region. Mobile-first, accessible (Atkinson Hyperlegible, 18px minimum text, 56px touch targets, WCAG AA contrast).
+
+## Status
+
+In progress: staff import, account activation, sign-in, pools and clock-in/out with CSV export are working. Next: automatic backups, shift planning and requests (storm closures, supplies).
