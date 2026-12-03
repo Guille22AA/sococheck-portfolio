@@ -234,6 +234,18 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Por qué:** "soco" es como se llaman entre ellos los socorristas, y "check" ya es una palabra de uso diario en español que suena a acción rápida, que es lo que hace la app.
 - **Descartado:** Vigía (no gustaba), y nombres como Corchera, Relevo o Boya.
 
+### D32 · Lado del jefe cerrado (provisional): Panel de inicio y Turnos planificados ✅
+*2026-12-04*
+- **Qué:** el jefe entra en un **Panel** que responde "¿está todo bien hoy?": cifras pulsables (en turno ahora, turnos de hoy, sin fichar, pendientes de activar, sin piscina) y los **turnos de hoy cruzados con los fichajes** (En turno, Fichó, Aún no empieza, No ha fichado, No fichó). Nueva sección **Turnos** (`004_turnos.sql`): semana por piscina, añadir, editar y borrar turnos, y copiar la semana anterior. **Solicitudes** sale del menú hasta que exista.
+- **Por qué:** fichar solo tiene sentido para el jefe si puede compararlo con lo que planificó; así ve las ausencias sin revisar tablas. Copiar la semana ahorra casi todo el trabajo, porque los turnos se repiten.
+- **Cómo:**
+  - Un **turno es un plan** (se edita y se borra); un **fichaje es lo que pasó** (no se toca).
+  - La base de datos impide que una persona tenga dos turnos que se pisen el mismo día, aunque sean en piscinas distintas (`exclude` con `btree_gist`).
+  - Un fichaje solo cuenta para un turno si es de esa persona, en esa piscina y se cruza con su horario. Hay 10 minutos de cortesía antes de avisar.
+  - El Panel se actualiza solo cada minuto y recarga los datos cada 5.
+- **Limitación conocida:** las horas de los turnos se interpretan en la zona horaria del dispositivo, igual que en D28. Es correcto si el jefe está en la misma zona que la piscina.
+- **Descartado:** turnos que pasan de medianoche (las piscinas cierran por la noche), y que el socorrista vea sus turnos por ahora (su pantalla solo ficha: D29). La base de datos ya le deja leerlos para cuando se active.
+
 ## v1: Cuaderno personal (histórico)
 
 ### D1 · Organizar la app por momento del turno (pantalla "Hoy") ✅

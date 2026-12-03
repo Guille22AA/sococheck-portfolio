@@ -33,6 +33,7 @@ The research and decision documents are written in Spanish, the language of the 
 - **No public sign-up** (D22–D25). The manager imports the staff list from Excel and shares one activation link through WhatsApp. Each lifeguard activates their account with their national ID + social security number, which is only stored as a fingerprint.
 - **Two audiences, one white-label brand** (D20, D30). The lifeguard screen is a minimal mobile view designed for direct sunlight. The manager dashboard is designed for desktop but collapses into a mobile menu with tables that turn into cards, because managers move between pools all day. No company logo, no emojis: SVG icons only.
 - **Less is more on the lifeguard side** (D29). Their screen shows only their pool, a "directions" link and the clock-in button. An embedded map was tried and removed: it took too much space and loaded third-party cookies.
+- **Shifts are a plan, clock-ins are the record** (D32). The manager plans weekly shifts per pool (with overlap protection in the database and "copy last week"). The dashboard crosses today's shifts with real clock-ins to answer one question at a glance: is everyone where they should be? Shifts can be edited; clock-ins never are.
 
 ## Screenshots
 
@@ -44,7 +45,13 @@ The research and decision documents are written in Spanish, the language of the 
 | --- | --- |
 | ![Lifeguard home with the yellow clock-in button](screenshots/socorrista-fichar.jpg) | ![Lifeguard on shift, with elapsed time and clock-out button](screenshots/socorrista-en-turno.jpg) |
 
-Manager dashboard screenshots coming soon.
+| Manager: dashboard | Manager: weekly shifts |
+| --- | --- |
+| ![Manager dashboard with today's figures and shifts crossed with clock-ins](screenshots/jefe-panel.jpg) | ![Weekly shift planner for one pool](screenshots/jefe-turnos.jpg) |
+
+| Manager on mobile: dashboard | Manager on mobile: shifts |
+| --- | --- |
+| ![Manager dashboard on mobile](screenshots/jefe-panel-movil.jpg) | ![Shift planner on mobile, one card per day](screenshots/jefe-turnos-movil.jpg) |
 
 ## First prototype
 
@@ -56,4 +63,4 @@ React + Vite + Tailwind CSS, Supabase (Postgres with row-level security, Auth, E
 
 ## Status
 
-In progress: staff import, account activation, sign-in, pools and clock-in/out with CSV export are working. Next: automatic backups, shift planning and requests (storm closures, supplies).
+In progress: staff import, account activation, sign-in, pools, clock-in/out with CSV export, the manager dashboard and weekly shift planning are working. Next: automatic backups, data retention, a lifeguard view of their own shifts and requests (storm closures, supplies).
