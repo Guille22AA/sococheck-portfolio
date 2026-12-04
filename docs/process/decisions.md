@@ -289,9 +289,29 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
   - Los turnos se cogen **como mucho hasta final del mes que viene**: se reparten mes a mes, y así nadie se queda la temporada siguiente antes de que el jefe la planifique.
   - Solo se le puede pasar un turno a un compañero **que ya haya activado su cuenta**: si no, nunca lo vería y la piscina quedaría sin cubrir.
 - **Descartado:**
-  - Que el compañero tenga que aceptar un turno que le pasan: ya lo han hablado por WhatsApp, y sería un paso más.
+  - ~~Que el compañero tenga que aceptar un turno que le pasan~~: **cambiado en D35**, ahora sí tiene que aceptarlo.
   - Una vista de semana para el socorrista: piensan y se reparten por meses.
   - Tocar turnos de días pasados: el pasado lo corrige el jefe.
+
+### D35 · Pasar un turno necesita que el compañero lo acepte (cambia D34) ✅
+*2026-12-04*
+- **Qué:**
+  - "Pasar a…" ya no pasa el turno al momento: **se lo propone** al compañero. El turno **sigue siendo de quien lo pasa** hasta que el otro lo acepte.
+  - El compañero lo ve **arriba del todo, en las dos pestañas**: "Álvaro te pasa la mañana del sábado 12", con **Aceptar** y **Rechazar**. En su calendario, ese día pone "te quiere pasar este turno".
+  - Quien lo propuso ve "Esperando a que Carmen acepte" y puede **cancelarlo**. Al lado, el botón de WhatsApp para avisarle (si Carmen lo permite).
+  - Una propuesta como mucho por turno: si se lo propones a otra persona, sustituye a la anterior.
+  - El jefe ve el cambio en su Panel **solo cuando se acepta** (antes no ha cambiado nada).
+  - Migración `007_pases_con_aceptacion.sql`: tabla `turnos_propuestas` y funciones `proponer_pase`, `aceptar_pase`, `rechazar_pase` (también sirve para cancelar) y `mis_propuestas`. Quita `pasar_turno`.
+- **Por qué:**
+  - Que alguien se encuentre un turno que no ha pedido es peor que un toque más. Con aceptación, el turno tiene siempre un dueño que sabe que lo tiene.
+  - La piscina nunca se queda sin nadie mientras tanto: hasta que se acepta, el turno sigue siendo de quien lo tenía.
+- **Cómo (seguridad):**
+  - Nadie toca `turnos_propuestas` directamente (RLS sin políticas): solo con las funciones, que comprueban que el turno es tuyo, que el otro trabaja en la piscina y que el turno no ha empezado.
+  - Al aceptar se vuelve a comprobar todo: que el turno sigue siendo de quien lo propuso, que no ha empezado y que tú sigues en esa piscina.
+  - La propuesta **caduca sola**: si el turno empieza, cambia de dueño (lo suelta o lo reasigna el jefe) o se borra, deja de salir y ya no se puede aceptar.
+- **Descartado:**
+  - Pasar al momento sin aceptar (lo de D34): más rápido, pero alguien podría encontrarse un turno sin saberlo.
+  - Que caduquen a las X horas: con que caduquen al empezar el turno basta.
 
 ## v1: Cuaderno personal (histórico)
 
