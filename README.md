@@ -45,7 +45,7 @@ The research and decision documents are written in Spanish, the language of the 
 
 | Lifeguard: clock in | Lifeguard: on shift |
 | --- | --- |
-| ![Lifeguard home: pool, who else works today with a WhatsApp button, and the yellow clock-in button](screenshots/socorrista-fichar.jpg) | ![Lifeguard on shift, with elapsed time and clock-out button](screenshots/socorrista-en-turno.jpg) |
+| ![Lifeguard home: pool, who else works today with a WhatsApp button, and the yellow clock-in button](screenshots/socorrista-fichar.jpg) | ![Lifeguard on shift: time on shift, who else works today and the clock-out button](screenshots/socorrista-en-turno.jpg) |
 
 | Lifeguard: month at a glance | Lifeguard: one day |
 | --- | --- |
