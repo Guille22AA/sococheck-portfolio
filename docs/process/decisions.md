@@ -37,11 +37,12 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Ojo:** el DNI **no es un secreto**, así que no puede ser la contraseña. Por eso hace falta el PIN.
 - **Descartado:** correo y contraseña (más fricción, y muchos no miran el correo) y SMS con código (cuesta dinero por mensaje).
 
-### D12 · Ubicación al fichar: solo en el momento del fichaje y opcional por empresa 🟡
+### D12 · Ubicación al fichar: solo en el momento del fichaje y opcional por empresa ⏸
 *2026-12-02*
 - **Qué:** si la empresa lo activa, al fichar se guarda la ubicación de ese instante y se comprueba que está cerca de la piscina. No hay seguimiento continuo.
 - **Por qué:** da credibilidad al registro sin vigilar a la plantilla. Es un dato personal (RGPD), así que debe informarse y limitarse al mínimo.
 - **Descartado:** seguimiento de ubicación durante el turno (desproporcionado) y no usar ubicación nunca. Dejamos la decisión a cada empresa.
+- **Aplazado (2026-12-04):** no se hace. Se ve un poco abusivo para el socorrista y la hora del servidor ya da credibilidad al fichaje. Se puede recuperar si una empresa lo pide.
 
 ### D13 · Desalojar el agua no se aprueba; cerrar la instalación sí ✅
 *2026-12-02*
@@ -312,6 +313,56 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Descartado:**
   - Pasar al momento sin aceptar (lo de D34): más rápido, pero alguien podría encontrarse un turno sin saberlo.
   - Que caduquen a las X horas: con que caduquen al empezar el turno basta.
+
+### D36 · El socorrista consulta sus horas mes a mes ✅
+*2026-12-04*
+- **Qué:** nueva pestaña **Horas**: total de horas del mes, días trabajados y cada día con sus fichajes (piscina, entrada, salida, duración). Se navega mes a mes (no hacia el futuro) y se puede **descargar el mes en CSV** (el mismo formato que el del jefe). La pantalla pasa a tener **4 pestañas**: Fichar, Turnos, Horas y Pedir.
+- **Por qué:** la ley obliga a que el trabajador pueda consultar su registro de jornada (art. 34.9 del Estatuto de los Trabajadores). Además le sirve para comprobar su nómina.
+- **Cómo:** recupera el componente "Mis fichajes" que se guardó en D29. Solo lee sus propios fichajes (RLS de 002). No puede corregir nada: si ve un error, se lo dice a su responsable.
+- **Descartado:** que el socorrista corrija sus fichajes (quita valor legal, D28). Las correcciones con aprobación del jefe quedan para más adelante.
+
+### D37 · Solicitudes por WhatsApp, a medias a propósito 🟡
+*2026-12-04*
+- **Qué:** nueva pestaña **Pedir**, con tres secciones:
+  - **Pedir material:** pastillas (pH y cloro van en un solo botón porque las traen juntas), material del botiquín y otra cosa.
+  - **Cierre de la piscina:** "Solicitar cierre por tormenta", en su propia sección.
+  - **Comunicar una incidencia:** avería y accidente o lesión (en accidentes se recuerda usar primero el botón 112, D41).
+  - Al elegir, sale el mensaje ya escrito ("Hola, soy Carmen (Piscina Municipal Norte). Necesitamos pastillas de pH y de cloro."), que puede retocar, y el botón "Enviar por WhatsApp".
+- **Por qué:** es lo que ya hacen hoy, pero sin tener que escribirlo ni buscar a quién.
+- **A medias:** para el prototipo **no hay teléfono de empresa**. Mientras no exista, el botón de enviar sale **bloqueado**, con el icono de prohibido en rojo (y el cursor de prohibido en el ordenador) y la nota "Todavía no disponible". No se guarda nada en la base de datos.
+- **Pendiente:** que el jefe configure uno o varios teléfonos de empresa (por empresa, en la base de datos) para que el mensaje vaya directo; y, si interesa, guardar las solicitudes para verlas en el Panel.
+
+### D38 · Recordatorios dentro de la app; notificaciones push más adelante ✅
+*2026-12-04*
+- **Qué:** arriba de la pestaña Fichar salen avisos según sus turnos y fichajes:
+  - 30 min antes de su turno: "empieza a las 11:00, acuérdate de fichar al llegar".
+  - Turno empezado y sin fichar: "aún no has fichado la entrada".
+  - Sigue en turno 15 min después de que acabe (si hace mañana y tarde, cuenta hasta el cierre): "¿se te olvidó fichar la salida?". Sin turno apuntado, a las 10 h.
+  - Desde las 18:00: "mañana tienes turno: tarde (15:30–20:00) en …".
+- **Por qué:** lo que más falla es olvidarse de fichar. Funciona en cualquier móvil (también en iPhone sin instalar nada), no necesita servidor y desaparece en cuanto ficha.
+- **Limitación:** solo se ve al abrir la app. Para avisar con la app cerrada hacen falta **notificaciones push**: un service worker, una tabla de suscripciones, una función del servidor que se ejecute cada pocos minutos y la app publicada con HTTPS (en iPhone, además, instalada en la pantalla de inicio). Se hará cuando la app esté publicada.
+- **Descartado:** notificaciones programadas en el móvil sin servidor: el navegador no lo permite de forma fiable (cierra la app en segundo plano).
+
+### D39 · App instalable en la pantalla de inicio (PWA); Google Play más adelante ✅
+*2026-12-04*
+- **Qué:** la web lleva manifiesto e iconos para "instalarla": icono en la pantalla de inicio y se abre a pantalla completa. En la pestaña Fichar, **debajo** del botón de fichar, un aviso "Ponla en tu pantalla de inicio": en Android, botón **Instalar** (o los pasos por el menú si el navegador no lo ofrece); en iPhone, los pasos (Compartir → Añadir a pantalla de inicio). "Ahora no" lo esconde una semana.
+- **Por qué:** se abre de un toque, como una app, sin pasar por ninguna tienda ni pagar nada, y se actualiza sola.
+- **Google Play:** se puede subir esta misma web a Google Play como app (Trusted Web Activity, p. ej. con PWABuilder) sin reescribir nada. Cuesta 25 $ una vez, necesita dominio propio y política de privacidad. Tiene sentido si la empresa lo pide; la App Store de Apple es más complicada y no se plantea.
+- **Descartado:** una app nativa (Android/iOS): doble trabajo para lo mismo.
+
+### D40 · Fichar sin conexión: no, de momento ⏸
+*2026-12-04*
+- **Qué:** sin cobertura no se puede fichar (se avisa arriba).
+- **Por qué:** casi todas las piscinas tienen cobertura. Y fichar sin conexión obligaría a fiarse de la hora del móvil, que se puede cambiar: le quitaría valor legal al registro (D28).
+- **Si hiciera falta:** guardar el fichaje en el móvil con su hora, mandarlo al volver la cobertura y marcarlo como "hora del móvil" para que el jefe lo revise.
+
+### D41 · Botón rojo 112 siempre a la vista 🟡
+*2026-12-04*
+- **Qué:** en la cabecera, en todas las pestañas, un botón rojo **112**. Al pulsarlo sale una ventana "¿Llamar al 112?" con un botón grande "Sí, llamar al 112" y otro "Cancelar". Al confirmar se abre el teléfono con el 112 marcado.
+- **Por qué:** en una emergencia no hay que buscar nada ni marcar. La confirmación evita llamadas sin querer (se toca mucho el móvil con las manos mojadas).
+- **Límite técnico:** una web no puede hacer la llamada sola: el móvil la deja marcada y hay que pulsar "Llamar". Ni siquiera una app de Google Play puede llamar sola a emergencias: el propio Android lo impide.
+- **Pendiente:** avisar al teléfono del jefe o de la empresa. Necesita el teléfono de empresa (D37) y un servicio de SMS o WhatsApp en el servidor para mandarlo sin que la persona pulse nada. Cuando exista, se le notificará; mientras tanto la ventana no dice nada de esto.
+- **Descartado:** llamar directamente sin confirmar (demasiado fácil de pulsar sin querer).
 
 ## v1: Cuaderno personal (histórico)
 

@@ -73,4 +73,4 @@ React + Vite + Tailwind CSS, Supabase (Postgres with row-level security, Auth, E
 
 ## Status
 
-In progress: staff import, account activation, sign-in, pools with opening hours, clock-in/out with CSV export, the manager dashboard, morning/afternoon shifts and the lifeguard's monthly calendar with shift swaps are working. Next: automatic backups, data retention and requests (supplies, storm closures) sent to the company's phone through WhatsApp.
+In progress: staff import, account activation, sign-in, pools with opening hours, clock-in/out with CSV export, the manager dashboard, morning/afternoon shifts, the lifeguard's monthly calendar with shift swaps (accepted by the coworker), their own hours with CSV download, in-app reminders, a red 112 button and an installable app (PWA) are working. Requests (supplies, storm closures, incidents) are built but locked until the company phone can be configured. Next: company phones, push notifications, automatic backups and data retention.
