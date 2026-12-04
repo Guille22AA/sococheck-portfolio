@@ -364,6 +364,14 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Pendiente:** avisar al teléfono del jefe o de la empresa. Necesita el teléfono de empresa (D37) y un servicio de SMS o WhatsApp en el servidor para mandarlo sin que la persona pulse nada. Cuando exista, se le notificará; mientras tanto la ventana no dice nada de esto.
 - **Descartado:** llamar directamente sin confirmar (demasiado fácil de pulsar sin querer).
 
+### D42 · Círculo con iniciales y color en vez de fotos de perfil ✅
+*2026-12-04*
+- **Qué:** cada socorrista se ve como un círculo de color con dos iniciales (nombre + primer apellido), como en WhatsApp. En el calendario del mes cada día lleva dos círculos: arriba la mañana, abajo la tarde; los míos con un anillo. El color sale del id de la persona (siempre el mismo) o lo elige ella en una pantalla nueva, **Mi perfil**, que se abre tocando su círculo en la cabecera. En Mi perfil también están "Tu WhatsApp" (antes en Turnos) y Cerrar sesión (antes en la cabecera).
+- **Por qué:** con una sola letra los nombres coinciden enseguida; con dos iniciales y diez colores es muy difícil que dos compañeros de la misma piscina se confundan. En la base de datos solo se guarda el nombre del color (`perfiles.color`, migración 008): unos bytes.
+- **Detalles:** los 10 colores llevan letras blancas con contraste ≥ 4,5:1. El rojo no se asigna solo (se confundiría con el botón del 112), pero se puede elegir. Cada uno solo puede cambiar su propio color (`cambiar_mi_color`). Al desplegar, la migración 008 va **antes** que la web: la web nueva pide `perfiles.color` al iniciar sesión.
+- **Límite conocido:** el color por defecto sale solo del id, así que en una piscina de 6 es fácil que dos compartan color. Las dos iniciales y el nombre en la leyenda lo resuelven casi siempre; si no, cada uno puede elegir el suyo.
+- **Descartado:** fotos de perfil. Ocuparían espacio (unos 15 KB cada una en Supabase Storage) y son un dato personal más que guardar y proteger. Se pueden añadir más adelante sin cambiar el círculo.
+
 ## v1: Cuaderno personal (histórico)
 
 ### D1 · Organizar la app por momento del turno (pantalla "Hoy") ✅
