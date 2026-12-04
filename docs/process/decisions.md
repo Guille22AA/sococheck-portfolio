@@ -246,6 +246,53 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Limitación conocida:** las horas de los turnos se interpretan en la zona horaria del dispositivo, igual que en D28. Es correcto si el jefe está en la misma zona que la piscina.
 - **Descartado:** turnos que pasan de medianoche (las piscinas cierran por la noche), y que el socorrista vea sus turnos por ahora (su pantalla solo ficha: D29). La base de datos ya le deja leerlos para cuando se active.
 
+### D33 · Turnos de mañana y tarde que se reparten los socorristas (modifica D32) ✅
+*2026-12-04*
+- **Qué:**
+  - Cada piscina tiene un **horario**: apertura, relevo y cierre. El relevo parte el día en **turno de mañana** y **turno de tarde**. Quien quiera el día entero coge los dos.
+  - El horario es **opcional** al crear la piscina (a veces aún no se sabe), pero la app avisa en el Panel, en la tabla de piscinas y en el editor hasta que se rellena.
+  - Un turno es ahora **día + piscina + mañana o tarde + persona**, sin horas a mano (migración `005_turnos_manana_tarde.sql`, que sustituye la tabla de 004). Si nadie lo ha cogido, el turno está **libre**.
+  - Cada cambio de turno queda en un **historial** (`turnos_cambios`, lo rellena un disparador). El Panel enseña los cambios que hacen los socorristas y marca los nuevos desde la última visita del jefe.
+  - Cada socorrista decide si sus compañeros pueden escribirle por WhatsApp (`comparte_telefono`, por defecto no).
+- **Por qué:**
+  - En la realidad el cuadrante se hace **mes a mes y se lo reparten los propios socorristas** hablando por WhatsApp; el jefe solo dice qué hay que cubrir. Por mensaje se entienden mejor, así que la app no sustituye esa conversación: solo es el sitio donde queda apuntado el resultado y donde todos lo ven igual.
+  - Mucha gente se divide el día en mañana y tarde, así que las horas libres complicaban sin aportar nada.
+  - Los socorristas se cambian turnos **sin pedir permiso** al jefe, pero el jefe **tiene que enterarse**: por eso el historial y el aviso en el Panel.
+  - El teléfono es un dato personal (su móvil, no uno de empresa): solo se enseña con su permiso (RGPD).
+- **Siguiente paso:** el lado del socorrista: calendario mensual visual con los días de cada uno, coger un turno libre, soltar el suyo o pasárselo a un compañero (funciones seguras en la base de datos), y "Hoy con: X" con botón de WhatsApp.
+- **Más adelante (Solicitudes):** teléfonos de empresa/jefe configurables. Al pedir algo (p. ej. pastillas de pH), se abre el WhatsApp del socorrista con el mensaje ya escrito al teléfono de empresa y solo tiene que darle a enviar.
+- **Descartado:**
+  - Que la app mande los WhatsApp sola (API de WhatsApp Business): exige verificar la empresa con Meta, un número propio, plantillas aprobadas y se paga por mensaje.
+  - Que el jefe apruebe cada cambio de turno: más trabajo para todos y en la realidad no se hace.
+  - Resumen diario por correo, y aviso por WhatsApp de los cambios de turno: con verlo en el Panel basta.
+  - Grupos de WhatsApp por piscina dentro de la app.
+  - No guardar los turnos en la base de datos: sin ellos no habría calendario compartido, ni aviso de "no ha fichado", ni cambios que ver.
+
+### D34 · El socorrista ve su mes y se cambia los turnos desde el móvil (amplía D29 y D33) ✅
+*2026-12-04*
+- **Qué:**
+  - La app del socorrista tiene **dos pestañas abajo**: **Fichar** (lo de siempre) y **Turnos**.
+  - **Turnos** es un **calendario mensual** como el del móvil: en cada día, dos barritas (M y T). Azul = tú, gris = un compañero, discontinuo = libre. Arriba, cuántos turnos tienes ese mes y cuál es el próximo.
+  - Al tocar un día: quién hace mañana y tarde, y lo que puedes hacer: **"Me lo quedo"** (turno libre), **"Soltar"** o **"Pasar a…"** (turno tuyo, con confirmación) y **"Escribir a…"** por WhatsApp (turno de otro, solo si lo permite).
+  - En **Fichar**, debajo de la piscina, **"Hoy con"**: quién más trabaja hoy en tu piscina, su turno y su botón de WhatsApp.
+  - Interruptor **"Mis compañeros de piscina pueden escribirme por WhatsApp"** al final de Turnos. Por defecto, apagado.
+  - Migración `006_turnos_socorrista.sql`: funciones del servidor `tomar_turno`, `soltar_turno`, `pasar_turno`, `companeros` y `cambiar_comparte_telefono`.
+- **Por qué:**
+  - Lo que piden es ver **rápido y de un vistazo** qué días hace cada uno. Un mes en cuadrícula se entiende sin leer.
+  - Se lo hablan por WhatsApp; la app solo apunta el resultado con un toque. El botón de WhatsApp lleva directo al chat con el compañero y el mensaje ya empezado.
+  - Fichar sigue siendo lo primero y lo más grande (D29): la pestaña Turnos no le quita sitio.
+- **Cómo (seguridad):**
+  - El socorrista **no puede escribir en la tabla de turnos**: solo a través de esas funciones, que comprueban que el turno es suyo, que trabaja en esa piscina (asignado, piscina activa, no de baja), que la otra persona también, y que el día no ha pasado (hora de Madrid).
+  - No puede leer otros perfiles: `companeros` solo devuelve nombre e id de la gente de su piscina, y **el móvil solo si esa persona lo ha permitido**.
+  - Cada cambio queda en el historial (D33) y el jefe lo ve en su Panel.
+  - Un turno **que ya ha empezado** no se coge, suelta ni pasa (si a las 12:00 alguien suelta la mañana, la piscina se quedaría sin socorrista). Eso lo corrige el jefe.
+  - Los turnos se cogen **como mucho hasta final del mes que viene**: se reparten mes a mes, y así nadie se queda la temporada siguiente antes de que el jefe la planifique.
+  - Solo se le puede pasar un turno a un compañero **que ya haya activado su cuenta**: si no, nunca lo vería y la piscina quedaría sin cubrir.
+- **Descartado:**
+  - Que el compañero tenga que aceptar un turno que le pasan: ya lo han hablado por WhatsApp, y sería un paso más.
+  - Una vista de semana para el socorrista: piensan y se reparten por meses.
+  - Tocar turnos de días pasados: el pasado lo corrige el jefe.
+
 ## v1: Cuaderno personal (histórico)
 
 ### D1 · Organizar la app por momento del turno (pantalla "Hoy") ✅

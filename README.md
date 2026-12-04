@@ -33,7 +33,9 @@ The research and decision documents are written in Spanish, the language of the 
 - **No public sign-up** (D22–D25). The manager imports the staff list from Excel and shares one activation link through WhatsApp. Each lifeguard activates their account with their national ID + social security number, which is only stored as a fingerprint.
 - **Two audiences, one white-label brand** (D20, D30). The lifeguard screen is a minimal mobile view designed for direct sunlight. The manager dashboard is designed for desktop but collapses into a mobile menu with tables that turn into cards, because managers move between pools all day. No company logo, no emojis: SVG icons only.
 - **Less is more on the lifeguard side** (D29). Their screen shows only their pool, a "directions" link and the clock-in button. An embedded map was tried and removed: it took too much space and loaded third-party cookies.
-- **Shifts are a plan, clock-ins are the record** (D32). The manager plans weekly shifts per pool (with overlap protection in the database and "copy last week"). The dashboard crosses today's shifts with real clock-ins to answer one question at a glance: is everyone where they should be? Shifts can be edited; clock-ins never are.
+- **Shifts are a plan, clock-ins are the record** (D32). The dashboard crosses today's shifts with real clock-ins to answer one question at a glance: is everyone where they should be? Shifts can be edited; clock-ins never are.
+- **Lifeguards share out the shifts themselves** (D33, D34). Research showed that the monthly rota is agreed by the lifeguards in WhatsApp, not by the manager. So the app doesn't try to replace that conversation. Each day is split into a morning and an afternoon shift, set by the pool's opening hours. The manager only says what needs covering. Lifeguards see the month as a calendar and record the result with one tap: take a free shift, drop one, or pass it to a coworker. A WhatsApp button takes them straight to that coworker's chat, and it only appears if the coworker allowed it. No approval step, but every change is logged and shows up on the manager's dashboard.
+- **Rules live in the database** (D34). Lifeguards can't write to the shifts table directly: checked server functions make sure the shift is theirs, the coworker works at that pool and has an active account, and the shift hasn't started yet.
 
 ## Screenshots
 
@@ -41,13 +43,21 @@ The research and decision documents are written in Spanish, the language of the 
 | --- | --- |
 | ![Sign-in screen on desktop](screenshots/login-escritorio.jpg) | ![Sign-in screen on mobile](screenshots/login-movil.jpg) |
 
-| Lifeguard: ready to clock in | Lifeguard: on shift |
+| Lifeguard: clock in | Lifeguard: on shift |
 | --- | --- |
-| ![Lifeguard home with the yellow clock-in button](screenshots/socorrista-fichar.jpg) | ![Lifeguard on shift, with elapsed time and clock-out button](screenshots/socorrista-en-turno.jpg) |
+| ![Lifeguard home: pool, who else works today with a WhatsApp button, and the yellow clock-in button](screenshots/socorrista-fichar.jpg) | ![Lifeguard on shift, with elapsed time and clock-out button](screenshots/socorrista-en-turno.jpg) |
 
-| Manager: dashboard | Manager: weekly shifts |
+| Lifeguard: month at a glance | Lifeguard: one day |
 | --- | --- |
-| ![Manager dashboard with today's figures and shifts crossed with clock-ins](screenshots/jefe-panel.jpg) | ![Weekly shift planner for one pool](screenshots/jefe-turnos.jpg) |
+| ![Monthly calendar with morning and afternoon bars: blue is yours, grey a coworker's, dashed is free](screenshots/socorrista-calendario.jpg) | ![Day detail with pass, drop and take actions](screenshots/socorrista-dia.jpg) |
+
+| Manager: dashboard | Manager: shift changes made by lifeguards |
+| --- | --- |
+| ![Manager dashboard with today's figures and shifts crossed with clock-ins](screenshots/jefe-panel.jpg) | ![List of shift changes made by lifeguards, with the new ones marked](screenshots/jefe-cambios.jpg) |
+
+| Manager: weekly shifts |
+| --- |
+| ![Weekly view of one pool with a morning and an afternoon slot per day](screenshots/jefe-turnos.jpg) |
 
 | Manager on mobile: dashboard | Manager on mobile: shifts |
 | --- | --- |
@@ -63,4 +73,4 @@ React + Vite + Tailwind CSS, Supabase (Postgres with row-level security, Auth, E
 
 ## Status
 
-In progress: staff import, account activation, sign-in, pools, clock-in/out with CSV export, the manager dashboard and weekly shift planning are working. Next: automatic backups, data retention, a lifeguard view of their own shifts and requests (storm closures, supplies).
+In progress: staff import, account activation, sign-in, pools with opening hours, clock-in/out with CSV export, the manager dashboard, morning/afternoon shifts and the lifeguard's monthly calendar with shift swaps are working. Next: automatic backups, data retention and requests (supplies, storm closures) sent to the company's phone through WhatsApp.
