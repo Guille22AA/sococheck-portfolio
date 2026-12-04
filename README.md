@@ -49,7 +49,7 @@ The research and decision documents are written in Spanish, the language of the 
 
 | Lifeguard: month at a glance | Lifeguard: one day |
 | --- | --- |
-| ![Monthly calendar with morning and afternoon bars: blue is yours, grey a coworker's, dashed is free](screenshots/socorrista-calendario.jpg) | ![Day detail with pass, drop and take actions](screenshots/socorrista-dia.jpg) |
+| ![Monthly calendar with morning and afternoon bars: blue is yours, grey a coworker's, dashed is free](screenshots/socorrista-calendario.jpg) | ![Day detail: a shift offered to a coworker, still yours until they accept, with a cancel button](screenshots/socorrista-dia.jpg) |
 
 | Manager: dashboard | Manager: shift changes made by lifeguards |
 | --- | --- |
