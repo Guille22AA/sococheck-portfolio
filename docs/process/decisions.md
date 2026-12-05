@@ -23,8 +23,8 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Descartado:** Firebase (base de datos de documentos, peor para relaciones y consultas de informes), un backend propio en Node (más código que mantener) y seguir solo con localStorage (no permite multiusuario).
 - **Riesgo:** las **notificaciones push en iPhone** solo funcionan si la PWA está instalada en la pantalla de inicio (iOS 16.4 o posterior). Hay que diseñar el paso de "Instalar app" y tener un plan B (el botón de llamar).
 
-### D10 · Controles de agua fuera del MVP ⏸
-*2026-12-02*
+### D10 · Controles de agua fuera del MVP 🔁
+*2026-12-02* · **Recuperada en D46** (2026-12-05): la encuesta pide quitar el papel. Sigue pendiente confirmar si el digital vale ante Sanidad.
 - **Qué:** el registro de pH, cloro, agua depurada, etc. no entra en el MVP.
 - **Por qué:** el socorrista entiende que la normativa obliga a llevarlo en papel. Si es así, digitalizarlo duplica el trabajo en lugar de ahorrarlo.
 - **Pendiente:** verificarlo. El RD 742/2013 exige llevar un registro de los controles, pero no está claro si debe ser en papel o si admite uno electrónico. Puede depender de la comunidad autónoma. Preguntarlo en las entrevistas (pregunta 9 del administrador).
@@ -384,6 +384,27 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Qué:** bajo el calendario de Turnos, cada compañero (y "Libre") lleva cuántos días tiene ese mes: "Tú 11,5 días". Cada turno de mañana o de tarde cuenta medio día.
 - **Por qué:** lo normal es repartirse el mes a medias; con el número se ve de un vistazo si el reparto está equilibrado, sin contar círculos.
 - **Descartado:** contar horas (las franjas no siempre duran lo mismo y lo que se habla entre ellos es "días").
+
+### D45 · Corregir fichajes dejando rastro ✅
+*2026-12-05*
+- **Qué:** en Horas, el socorrista pulsa "Pedir corrección" en un fichaje suyo, pone la hora buena y un motivo. El jefe la ve arriba en Fichajes y la aplica o la rechaza. El jefe también puede corregir directamente desde la tabla (por ejemplo, si la persona no tiene la app). El socorrista ve si está pendiente, aplicada (con la hora de antes y el motivo) o rechazada. El CSV lleva una columna "Corrección".
+- **Por qué:** el registro de jornada (art. 34.9 ET) tiene que ser fiable, y el decreto de registro digital que se está tramitando pide que los cambios sean trazables. Antes un error solo se podía arreglar en Supabase, sin dejar rastro.
+- **Cómo:** tabla `correcciones_fichaje` (migración 009) con la hora original, la nueva, el motivo, quién la pidió, quién la resolvió y cuándo. Nunca se edita ni se borra. Un administrador no puede corregir ni aprobar un fichaje suyo, y el turno abierto de hoy no se corrige (primero se ficha la salida). El servidor comprueba que la salida va después de la entrada, que no es una hora futura, que no pasa de 16 horas, que es el mismo día y que no pisa otro fichaje de la misma persona.
+- **Descartado:** que el socorrista corrija solo sin aprobación (perdería valor como registro) y editar el fichaje sin guardar el original.
+
+### D46 · Controles del agua en la app ✅
+*2026-12-05* · Recupera D10, que estaba aplazada.
+- **Qué:** pestaña nueva "Agua" en el lado socorrista: pH, cloro libre ("Cl", mg/L) y agua depurada (m³), los tres obligatorios. La hora la pone el servidor. Si un valor sale del rango recomendado del RD 742/2013 (pH 7,2–8,0; cloro libre 0,5–2,0 mg/L), avisa pero se guarda. Debajo salen los controles de hoy de esa piscina. Un control propio se puede borrar en los 15 minutos siguientes: en realidad se anula (queda guardado con la hora de anulación, como un libro tachado). El jefe tiene la sección "Agua" con filtros, los fuera de rango marcados y exportación a CSV.
+- **Por qué:** en la encuesta, el papel se moja y se pierde, y se apunta de memoria. Son las tres cosas que se apuntan en el libro.
+- **Pendiente:** confirmar con Sanidad Ambiental (Comunidad de Madrid, Decreto 99/2024) si el registro digital sustituye al libro en papel. Los rangos son fijos en el código (D7 pedía que fueran configurables).
+- **Descartado:** editar o borrar de verdad los controles (es un registro sanitario) y que la persona ponga la hora a mano.
+
+### D47 · Recordatorio del control del agua en cada turno ✅
+*2026-12-05*
+- **Qué:** es obligatorio apuntar como mínimo un control en el turno de mañana y otro en el de tarde (normalmente al abrir y al cerrar). Si falta, a quien tiene ese turno le sale un aviso en la pestaña Fichar: "Falta el control del agua de la mañana (se suele hacer al abrir)…".
+- **Cuándo avisa:** mañana, desde 15 min después de abrir hasta 30 min después del relevo; tarde, desde 30 min antes del cierre hasta 30 min después. Vale el control de cualquier compañero en esa piscina dentro del turno (por la mañana, también hasta 1 h antes de abrir; por la tarde, hasta 30 min después de cerrar).
+- **Por qué:** al hacerse siempre en el mismo momento (abrir y cerrar), un aviso justo entonces es útil; uno durante toda la tarde molestaría.
+- **Descartado:** notificaciones push (esperan a que la app esté publicada con HTTPS, D38).
 
 ## v1: Cuaderno personal (histórico)
 
