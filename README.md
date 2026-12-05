@@ -39,29 +39,39 @@ The research and decision documents are written in Spanish, the language of the 
 
 ## Screenshots
 
+Lifeguard screens are taken on a phone-sized screen; manager screens on a desktop.
+
 | Sign in (desktop) | Sign in (mobile) |
 | --- | --- |
 | ![Sign-in screen on desktop](screenshots/login-escritorio.jpg) | ![Sign-in screen on mobile](screenshots/login-movil.jpg) |
 
-| Lifeguard: clock in | Lifeguard: on shift |
-| --- | --- |
-| ![Lifeguard home: pool, who else works today with a WhatsApp button, and the yellow clock-in button](screenshots/socorrista-fichar.jpg) | ![Lifeguard on shift: time on shift, who else works today and the clock-out button](screenshots/socorrista-en-turno.jpg) |
+### Lifeguard (mobile)
 
-| Lifeguard: month at a glance | Lifeguard: one day |
-| --- | --- |
-| ![Monthly calendar with morning and afternoon bars: blue is yours, grey a coworker's, dashed is free](screenshots/socorrista-calendario.jpg) | ![Day detail: a shift offered to a coworker, still yours until they accept, with a cancel button](screenshots/socorrista-dia.jpg) |
+| Clock in | Month at a glance | One day |
+| --- | --- | --- |
+| ![Lifeguard home: pool, who else works today and the yellow clock-in button](screenshots/socorrista-fichar.jpg) | ![Monthly calendar with each person's initials per morning and afternoon, and the count of days each one has this month](screenshots/socorrista-calendario.jpg) | ![Day detail with that day's shifts and the option to pass one to a coworker](screenshots/socorrista-dia.jpg) |
 
-| Manager: dashboard | Manager: shift changes made by lifeguards |
-| --- | --- |
-| ![Manager dashboard with today's figures and shifts crossed with clock-ins](screenshots/jefe-panel.jpg) | ![List of shift changes made by lifeguards, with the new ones marked](screenshots/jefe-cambios.jpg) |
+| Water checks | My hours | Requests |
+| --- | --- | --- |
+| ![Water check form with pH, free chlorine and filtered water, plus today's checks with an out-of-range warning](screenshots/socorrista-agua.jpg) | ![The lifeguard's own clock-ins with total hours and a pending correction request](screenshots/socorrista-horas.jpg) | ![Request screen with supplies to ask for and a ready-made message](screenshots/socorrista-pedir.jpg) |
 
-| Manager: weekly shifts |
+| My profile |
 | --- |
-| ![Weekly view of one pool with a morning and an afternoon slot per day](screenshots/jefe-turnos.jpg) |
+| ![Profile screen with the initials circle colour and personal details](screenshots/socorrista-perfil.jpg) |
 
-| Manager on mobile: dashboard | Manager on mobile: shifts |
+### Manager (desktop)
+
+| Dashboard | Weekly shifts |
 | --- | --- |
-| ![Manager dashboard on mobile](screenshots/jefe-panel-movil.jpg) | ![Shift planner on mobile, one card per day](screenshots/jefe-turnos-movil.jpg) |
+| ![Manager dashboard with today's figures, shifts crossed with clock-ins and the shift changes made by lifeguards](screenshots/jefe-panel.jpg) | ![Weekly view of one pool with a morning and an afternoon slot per day and how shifts are split](screenshots/jefe-turnos.jpg) |
+
+| Clock-ins and corrections | Water checks |
+| --- | --- |
+| ![Clock-in records with a pending correction request to apply or reject, filters and CSV export](screenshots/jefe-fichajes.jpg) | ![Water check log for all pools with an out-of-range chlorine value and CSV export](screenshots/jefe-agua.jpg) |
+
+| Inviting the staff |
+| --- |
+| ![WhatsApp invite dialog that opens a chat with each lifeguard still to activate, one after another](screenshots/jefe-invitar.jpg) |
 
 ## First prototype
 
@@ -73,4 +83,4 @@ React + Vite + Tailwind CSS, Supabase (Postgres with row-level security, Auth, E
 
 ## Status
 
-In progress: staff import, account activation, sign-in, pools with opening hours, clock-in/out with CSV export, the manager dashboard, morning/afternoon shifts, the lifeguard's monthly calendar with shift swaps (accepted by the coworker), their own hours with CSV download, in-app reminders, a red 112 button and an installable app (PWA) are working. Requests (supplies, storm closures, incidents) are built but locked until the company phone can be configured. Next: company phones, push notifications, automatic backups and data retention.
+In progress: staff import, account activation, sign-in, pools with opening hours, clock-in/out with CSV export, the manager dashboard, morning/afternoon shifts, the lifeguard's monthly calendar with shift swaps (accepted by the coworker), their own hours with CSV download, clock-in corrections approved by the manager with an audit trail, water checks (pH, chlorine, filtered water) with reminders and CSV export, guided WhatsApp invites, in-app reminders, a red 112 button and an installable app (PWA) are working. Requests (supplies, storm closures, incidents) are built but locked until the company phone can be configured. Next: company phones, push notifications, automatic backups and data retention.

@@ -406,6 +406,13 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Por qué:** al hacerse siempre en el mismo momento (abrir y cerrar), un aviso justo entonces es útil; uno durante toda la tarde molestaría.
 - **Descartado:** notificaciones push (esperan a que la app esté publicada con HTTPS, D38).
 
+### D48 · Quien no quiera usar su móvil, sigue fichando en papel ✅
+*2026-12-05*
+- **Qué:** la alternativa a fichar con el móvil personal son las hojas de papel de siempre. Quien lo prefiera puede seguir usándolas; la app no es obligatoria para nadie.
+- **Por qué:** la empresa no puede obligar a usar el móvil personal para trabajar (TS 21/09/2015, AN 28/01/2014). El papel ya existe y no cuesta nada; un móvil o tablet por piscina sería caro.
+- **Consecuencia:** el registro de esas personas queda fuera de la app y lo guarda la empresa como hasta ahora. Si algún día hace falta tenerlo todo junto, el jefe podría pasarlo a mano (no está hecho).
+- **Descartado:** un móvil o tablet compartido en cada piscina.
+
 ## v1: Cuaderno personal (histórico)
 
 ### D1 · Organizar la app por momento del turno (pantalla "Hoy") ✅
