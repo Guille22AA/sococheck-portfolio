@@ -372,6 +372,19 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Límite conocido:** el color por defecto sale solo del id, así que en una piscina de 6 es fácil que dos compartan color. Las dos iniciales y el nombre en la leyenda lo resuelven casi siempre; si no, cada uno puede elegir el suyo.
 - **Descartado:** fotos de perfil. Ocuparían espacio (unos 15 KB cada una en Supabase Storage) y son un dato personal más que guardar y proteger. Se pueden añadir más adelante sin cambiar el círculo.
 
+### D43 · "Avisar a los que faltan": invitar por WhatsApp de uno en uno, guiado ✅
+*2026-12-05*
+- **Qué:** en "Invitar por WhatsApp", el jefe ve "Avisados: X de N" y un botón "Abrir WhatsApp con Ana". Cada toque abre WhatsApp con esa persona y el mensaje de activación ya escrito; el jefe pulsa enviar, vuelve y sale la siguiente. Solo salen los socorristas que no han activado su cuenta y tienen móvil. Se puede saltar a alguien o volver a empezar. El botón WhatsApp de cada fila de la tabla también cuenta como avisado.
+- **Por qué:** crear la lista de difusión a mano es lento. Con esto son dos toques por persona (unos 10 socorristas en menos de un minuto) y gratis.
+- **Dónde se guarda:** en el navegador del jefe (localStorage), no en la base de datos: es solo una ayuda para no repetir. Quien activa su cuenta sale de la lista solo.
+- **Descartado:** crear la lista de difusión desde la app (WhatsApp no lo permite desde una web). Envío automático a todos con la API de WhatsApp Business o SMS: necesita cuenta de empresa verificada, plantilla aprobada por Meta, un coste por mensaje y la app publicada. Se valorará junto con los avisos al jefe (D37, D41).
+
+### D44 · Recuento de días del mes en medios días ✅
+*2026-12-05*
+- **Qué:** bajo el calendario de Turnos, cada compañero (y "Libre") lleva cuántos días tiene ese mes: "Tú 11,5 días". Cada turno de mañana o de tarde cuenta medio día.
+- **Por qué:** lo normal es repartirse el mes a medias; con el número se ve de un vistazo si el reparto está equilibrado, sin contar círculos.
+- **Descartado:** contar horas (las franjas no siempre duran lo mismo y lo que se habla entre ellos es "días").
+
 ## v1: Cuaderno personal (histórico)
 
 ### D1 · Organizar la app por momento del turno (pantalla "Hoy") ✅
