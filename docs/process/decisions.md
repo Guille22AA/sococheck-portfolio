@@ -413,6 +413,12 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Consecuencia:** el registro de esas personas queda fuera de la app y lo guarda la empresa como hasta ahora. Si algún día hace falta tenerlo todo junto, el jefe podría pasarlo a mano (no está hecho).
 - **Descartado:** un móvil o tablet compartido en cada piscina.
 
+### D49 · Copias de seguridad propias, cifradas, en Backblaze B2 (UE) ⏸
+*2026-12-05* · **Aplazada** hasta saber si la empresa está interesada. Mientras solo exista vigia-dev (datos inventados) no hay nada que proteger. El plan queda decidido para montarlo antes de meter datos reales.
+- **Qué:** cada noche, en temporada, una GitHub Action saca la base de datos (`supabase db dump`: roles, esquema y datos), la cifra con `age` y la sube a Backblaze B2 en la región UE. Se guardan las diarias 30 días, la del día 1 de cada mes durante 12 meses y una copia completa al cerrar cada temporada durante 4 años. Si falla, avisa por correo.
+- **Por qué:** el plan gratuito de Supabase no hace copias, y los registros de jornada son obligatorios para la empresa. Se cifra con la clave pública: la Action no puede descifrar nada y la clave privada solo la tiene el responsable. B2 da 10 GB gratis sin tarjeta, tiene servidores en Ámsterdam y borra solo las copias viejas con reglas por carpeta. Los plazos son cortos porque el RGPD pide no guardar datos personales más de lo necesario; los 4 años los cubren la base de datos y la exportación de fin de temporada.
+- **Descartado:** artefactos de GitHub (duran como mucho 90 días), Cloudflare R2 (pide tarjeta), guardar copias cifradas en un repositorio (crece sin parar y no se puede borrar una copia sin reescribir el historial), copia mensual durante 4 años (demasiadas copias con datos personales).
+
 ## v1: Cuaderno personal (histórico)
 
 ### D1 · Organizar la app por momento del turno (pantalla "Hoy") ✅
