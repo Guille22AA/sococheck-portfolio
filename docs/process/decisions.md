@@ -419,6 +419,13 @@ Estados: ✅ tomada · 🟡 propuesta, pendiente de validar · 🔁 sustituida �
 - **Por qué:** el plan gratuito de Supabase no hace copias, y los registros de jornada son obligatorios para la empresa. Se cifra con la clave pública: la Action no puede descifrar nada y la clave privada solo la tiene el responsable. B2 da 10 GB gratis sin tarjeta, tiene servidores en Ámsterdam y borra solo las copias viejas con reglas por carpeta. Los plazos son cortos porque el RGPD pide no guardar datos personales más de lo necesario; los 4 años los cubren la base de datos y la exportación de fin de temporada.
 - **Descartado:** artefactos de GitHub (duran como mucho 90 días), Cloudflare R2 (pide tarjeta), guardar copias cifradas en un repositorio (crece sin parar y no se puede borrar una copia sin reescribir el historial), copia mensual durante 4 años (demasiadas copias con datos personales).
 
+### D50 · Importar piscinas desde un Excel ✅
+*2026-12-06*
+- **Qué:** en Piscinas, botón **Importar desde Excel** con los mismos tres pasos que la plantilla: elegir archivo (.xlsx o .csv), comprobar las columnas (nombre y dirección obligatorias; apertura, relevo y cierre opcionales) y revisar en una tabla editable antes de importar. Las horas se entienden escritas de muchas formas ("11:00", "11h", "15.30", "21" o una celda de hora de Excel). Si ya hay una piscina con el mismo nombre (sin mirar mayúsculas ni acentos) se actualiza, y si la fila no trae horario se le deja el que tenía. Si esa piscina estaba archivada, se avisa en la tabla y se recupera al importar. Si hay dos piscinas cuyo nombre se confunde (p. ej. "Pinar" y "Piñar"), la fila da error y se edita a mano, para no tocar la que no es.
+- **Por qué:** una empresa con muchas piscinas tardaría demasiado en darlas de alta una a una antes de la temporada.
+- **Cómo:** las reglas de una piscina (nombre, dirección, horario completo y en orden) están en `validarPiscina` (`lib/piscinas.js`) y las usan la ventana de añadir y la importación, para que nunca digan cosas distintas. Se guardan una a una con la misma función que la ventana, así que las protege la misma política RLS (solo administradores).
+- **Descartado:** asignar los socorristas a cada piscina en el mismo Excel (mezcla dos listas y complica el archivo; se asignan después con un par de clics) y borrar o archivar piscinas desde el Excel (una importación solo añade o actualiza).
+
 ## v1: Cuaderno personal (histórico)
 
 ### D1 · Organizar la app por momento del turno (pantalla "Hoy") ✅
